@@ -1,0 +1,123 @@
+# Terraform Provider for Backlog
+
+Terraform Plugin Framework provider for declaratively managing [Nulab Backlog](https://backlog.com/) configuration.
+
+The Terraform Registry source address for this community provider is `matsuzj/backlog`.
+
+The provider authenticates over HTTPS with the `Backlog-API-Key` header. Use the final space URL directly. The client stops at redirects.
+
+## Documentation
+
+| Configure | Managed resources |
+|---|---|
+| Project identity and features | [`backlog_project`](docs/resources/project.md) |
+| Membership and permissions | [`backlog_project_user`](docs/resources/project_user.md), [`backlog_project_administrator`](docs/resources/project_administrator.md), [`backlog_project_team`](docs/resources/project_team.md) |
+| Issue forms and templates | [`backlog_issue_type`](docs/resources/issue_type.md), [`backlog_custom_field`](docs/resources/custom_field.md) |
+| Workflow | [`backlog_project_status`](docs/resources/project_status.md), [`backlog_project_status_order`](docs/resources/project_status_order.md) |
+| Planning and classification | [`backlog_project_category`](docs/resources/project_category.md), [`backlog_project_version`](docs/resources/project_version.md) |
+| External integrations | [`backlog_webhook`](docs/resources/webhook.md), [Slack and CI examples](examples/integrations/README.md) |
+
+**Look up existing settings.** Find a [project by ID or key](docs/data-sources/project.md), [list projects](docs/data-sources/projects.md), [find IDs for project settings](docs/guides/project_collections.md), or [list Git repositories](docs/data-sources/git_repositories.md).
+
+**Combine resources.** Follow the [project management guide](docs/project-management.md) to grant a member administrator privileges or insert a review status into a workflow. Each resource page includes an import example. The [API mapping](docs/api-mapping.md) lists the Backlog operations used by the provider.
+
+## Requirements
+
+- Go 1.26.5 or later
+- Terraform 1.x (Protocol v6)
+- A Backlog administrator API key for project create/delete; project administrators can update projects
+
+## Usage
+
+```hcl
+terraform {
+  required_providers {
+    backlog = {
+      source = "matsuzj/backlog"
+    }
+  }
+}
+
+provider "backlog" {
+  base_url = var.backlog_base_url
+  api_key  = var.backlog_api_key
+}
+
+resource "backlog_project" "example" {
+  project_key = "EXAMPLE"
+  name        = "Example Project"
+}
+```
+
+Credentials can instead be supplied through environment variables. Explicit provider configuration takes precedence.
+
+```shell
+export BACKLOG_BASE_URL="https://example.backlog.com"
+export BACKLOG_API_KEY="..."
+```
+
+Avoid committing API keys to Terraform configuration. `api_key` is marked sensitive, is never sent in a URL, and is not included in client errors. Terraform sensitive values still need normal secret-management controls.
+
+## Import
+
+Import uses the stable numeric Backlog project ID, not the mutable project key.
+
+```shell
+terraform import backlog_project.example 12345
+```
+
+## Local development
+
+```shell
+go build -o terraform-provider-backlog
+go test ./...
+go vet ./...
+```
+
+To use a locally built provider, configure a Terraform CLI development override:
+
+```hcl
+provider_installation {
+  dev_overrides {
+    "matsuzj/backlog" = "/absolute/path/to/terraform-provider-backlog"
+  }
+  direct {}
+}
+```
+
+Then run Terraform with `TF_CLI_CONFIG_FILE` pointing to that file. Development overrides are not used for `terraform init`.
+
+## Design decisions and constraints
+
+- The Project API does not expose a project description, so this provider does not invent a `description` attribute.
+- Backlog officially supports updating a project key. The resource updates `project_key` in place while retaining the numeric ID.
+- Optional project settings are `Optional + Computed`: omitted values come from Backlog, preventing provider-owned defaults from drifting from server defaults.
+- A project configured as `archived = true` is created and then archived because Add Project does not accept `archived`.
+- Read removes a project from Terraform state when Backlog returns 404. Delete treats 404 as success.
+- Automatic retries are limited to GET requests receiving 429 or 5xx. Mutations are not retried because Backlog does not document an idempotency key and replay could duplicate operations.
+- Calls made by one provider client are serialized, following Backlog's per-user rate-limit guidance. On 429, `X-RateLimit-Reset` is honored when present.
+- OAuth is intentionally outside Phase 1.
+
+See [Backlog API mapping](docs/api-mapping.md), [resource documentation](docs/resources/project.md), and [data source documentation](docs/data-sources/project.md).
+
+## Testing
+
+`go test ./...` runs without a Backlog account. It uses `httptest.Server` for the HTTP client and Terraform Plugin Testing for real Terraform plan/apply/refresh/import lifecycles against a mock API.
+
+The test suite covers authentication headers, form encoding, create/read/update/delete, mutable project keys, import, data-source lookup, error classification, 404 state removal, safe retry behavior, environment fallback, and credential redaction from errors.
+
+Real-space verification remains necessary for server defaults, account-plan feature availability, roles, rate-limit timing, and propagation timing. Do not run destructive tests against a production space.
+
+## Release and Registry publication
+
+1. Make `matsuzj/terraform-provider-backlog` public on GitHub and push the release commit.
+2. Create an RSA GPG signing key and register its ASCII-armored public key in Terraform Registry under **User Settings → Signing Keys**.
+3. Add the ASCII-armored private key as the `GPG_PRIVATE_KEY` GitHub Actions secret and its passphrase as `PASSPHRASE`.
+4. Push a semantic version tag such as `v0.1.0`. The [release workflow](.github/workflows/release.yml) runs GoReleaser to publish the provider ZIPs, Protocol v6 manifest, checksums, and detached GPG signature on GitHub Releases.
+5. In Terraform Registry, use **Publish → Provider** to select the repository for the first release. Future GitHub Releases are picked up through the Registry webhook.
+
+[HashiCorp's provider publication guide](https://developer.hashicorp.com/terraform/registry/providers/publishing) covers signing key setup and troubleshooting.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

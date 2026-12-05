@@ -1,0 +1,76 @@
+package provider
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/matsuzj/terraform-provider-backlog/internal/client"
+)
+
+type issueTypeModel struct {
+	ChildIdentity
+	Name                  types.String `tfsdk:"name"`
+	Color                 types.String `tfsdk:"color"`
+	TemplateSummary       types.String `tfsdk:"template_summary"`
+	TemplateDescription   types.String `tfsdk:"template_description"`
+	DisplayOrder          types.Int64  `tfsdk:"display_order"`
+	SubstituteIssueTypeID types.Int64  `tfsdk:"substitute_issue_type_id"`
+}
+
+func newIssueTypeResource() resource.Resource {
+	return &childResource{
+		name:       "issue_type",
+		collection: client.IssueTypes,
+		model:      func() childModel { return &issueTypeModel{} },
+		attributes: map[string]schema.Attribute{
+			"name": schema.StringAttribute{Required: true},
+			"color": schema.StringAttribute{Required: true, Validators: []validator.String{stringvalidator.OneOf(
+				"#e30000", "#990000", "#934981", "#814fbc", "#2779ca",
+				"#007e9a", "#7ea800", "#ff9200", "#ff3265", "#666665",
+			)}},
+			"template_summary":         schema.StringAttribute{Optional: true, Computed: true},
+			"template_description":     schema.StringAttribute{Optional: true, Computed: true},
+			"display_order":            schema.Int64Attribute{Computed: true},
+			"substitute_issue_type_id": schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, Description: "ID of the issue type that receives existing issues when this type is deleted."},
+		},
+	}
+}
+
+func (m *issueTypeModel) form(_ context.Context, _ bool) (url.Values, diag.Diagnostics) {
+	f := url.Values{"name": {m.Name.ValueString()}, "color": {m.Color.ValueString()}}
+	if !m.TemplateSummary.IsNull() && !m.TemplateSummary.IsUnknown() {
+		f.Set("templateSummary", m.TemplateSummary.ValueString())
+	}
+	if !m.TemplateDescription.IsNull() && !m.TemplateDescription.IsUnknown() {
+		f.Set("templateDescription", m.TemplateDescription.ValueString())
+	}
+	return f, nil
+}
+
+func (m *issueTypeModel) load(_ context.Context, obj client.ChildObject) error {
+	d := childDecoder{object: obj}
+	m.ID = types.Int64PointerValue(childValue[int64](&d, "id", true))
+	m.Name = types.StringPointerValue(childValue[string](&d, "name", true))
+	m.Color = types.StringPointerValue(childValue[string](&d, "color", true))
+	m.DisplayOrder = types.Int64PointerValue(childValue[int64](&d, "displayOrder", false))
+	m.TemplateSummary = templateText(&d, "templateSummary")
+	m.TemplateDescription = templateText(&d, "templateDescription")
+	return d.err
+}
+
+// Backlog may represent an unset template as null. Use the same empty string
+// in state that a configuration uses to clear it.
+func templateText(d *childDecoder, key string) types.String {
+	value := childValue[string](d, key, false)
+	if value == nil {
+		return types.StringValue("")
+	}
+	return types.StringValue(*value)
+}
