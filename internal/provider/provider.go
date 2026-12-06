@@ -107,6 +107,7 @@ func (p *backlogProvider) Resources(_ context.Context) []func() resource.Resourc
 func (p *backlogProvider) DataSources(_ context.Context) []func() datasource.DataSource {
 	return []func() datasource.DataSource{
 		NewProjectDataSource, newProjectsDataSource, newGitRepositoryDataSource, newGitRepositoriesDataSource,
+		newUsersDataSource, newTeamsDataSource,
 		collectionDataSource("administrators", client.Administrators),
 		collectionDataSource("teams", client.Teams),
 		collectionDataSource("users", client.Members),

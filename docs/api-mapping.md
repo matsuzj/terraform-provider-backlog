@@ -8,6 +8,8 @@
 | Project delete | `DELETE /api/v2/projects/:projectIdOrKey` | path | Administrator |
 | Project data source | `GET /api/v2/projects/:projectIdOrKey` | path | Select by ID or key |
 | Projects list | `GET /api/v2/projects` | query | Optional `archived` and `all` filters |
+| `backlog_users` data source | `GET /api/v2/users` | none | Administrator or project administrator; no paging; keeps `id`, `userId`, `name` |
+| `backlog_teams` data source | `GET /api/v2/teams` | query | Administrator or project administrator; `count=100` and `offset` until a page has fewer than 100 teams; keeps `id`, `name` |
 
 ## Attribute mapping
 
@@ -61,7 +63,7 @@ See the [project management guide](project-management.md) for lookup data source
 ## Not implemented
 
 - OAuth 2.0
-- Space and user data sources
+- Space data source (tracked in a separate issue)
 - Live acceptance tests
 
 ## Outside the provider's scope

@@ -18,6 +18,17 @@ These data sources take one required input, a positive numeric `project_id`. Eac
 | [`backlog_project_versions`](../data-sources/project_versions.md) | Versions and milestones. |
 | [`backlog_project_webhooks`](../data-sources/project_webhooks.md) | Project webhook subscriptions. |
 
+These lists only contain users and teams that are already in the project. To find the ID of a user or team to add, use the space-wide [`backlog_users`](../data-sources/users.md) and [`backlog_teams`](../data-sources/teams.md) data sources. They take no arguments. Pass the numeric `id` of an entry to `user_id` on [`backlog_project_user`](../resources/project_user.md) or `team_id` on [`backlog_project_team`](../resources/project_team.md). The string `user_id` in `backlog_users` is the login ID and is not accepted there.
+
+```hcl
+data "backlog_users" "all" {}
+
+resource "backlog_project_user" "alice" {
+  project_id = 7
+  user_id    = one([for u in data.backlog_users.all.items : u.id if u.user_id == "alice"])
+}
+```
+
 ## Find an issue type for import
 
 ```hcl

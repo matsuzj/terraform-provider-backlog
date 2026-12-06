@@ -17,7 +17,7 @@ The provider authenticates over HTTPS with the `Backlog-API-Key` header. Use the
 | Planning and classification | [`backlog_project_category`](docs/resources/project_category.md), [`backlog_project_version`](docs/resources/project_version.md) |
 | External integrations | [`backlog_webhook`](docs/resources/webhook.md), [Slack and CI examples](examples/integrations/README.md) |
 
-**Look up existing settings.** Find a [project by ID or key](docs/data-sources/project.md), [list projects](docs/data-sources/projects.md), [find IDs for project settings](docs/guides/project_collections.md), or [list Git repositories](docs/data-sources/git_repositories.md).
+**Look up existing settings.** Find a [project by ID or key](docs/data-sources/project.md), [list projects](docs/data-sources/projects.md), [find IDs for project settings](docs/guides/project_collections.md), list the space's [users](docs/data-sources/users.md) and [teams](docs/data-sources/teams.md) to add to a project, or [list Git repositories](docs/data-sources/git_repositories.md).
 
 **Combine resources.** Follow the [project management guide](docs/project-management.md) to grant a member administrator privileges or insert a review status into a workflow. Each resource page includes an import example. The [API mapping](docs/api-mapping.md) lists the Backlog operations used by the provider.
 
