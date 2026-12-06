@@ -104,6 +104,8 @@ See [Backlog API mapping](docs/api-mapping.md), [resource documentation](docs/re
 
 `go test ./...` runs without a Backlog account. It uses `httptest.Server` for the HTTP client and Terraform Plugin Testing for real Terraform plan/apply/refresh/import lifecycles against a mock API.
 
+The [test workflow](.github/workflows/test.yml) runs `go mod tidy -diff`, `go build ./...`, `go vet ./...`, and `go test ./...` on every push to `main` and on pull requests.
+
 The test suite covers authentication headers, form encoding, create/read/update/delete, mutable project keys, import, data-source lookup, error classification, 404 state removal, safe retry behavior, environment fallback, and credential redaction from errors.
 
 Real-space verification remains necessary for server defaults, account-plan feature availability, roles, rate-limit timing, and propagation timing. Do not run destructive tests against a production space.
