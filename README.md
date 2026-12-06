@@ -117,8 +117,8 @@ Real-space verification remains necessary for server defaults, account-plan feat
 ### One-time setup
 
 1. Create an RSA GPG signing key and register its ASCII-armored public key in Terraform Registry under **User Settings → Signing Keys**.
-2. Add the ASCII-armored private key as the `GPG_PRIVATE_KEY` GitHub Actions secret and its passphrase as `PASSPHRASE`. The [release workflow](.github/workflows/release.yml) reads these two secrets.
-3. After the first release, use **Publish → Provider** in Terraform Registry to select the repository. Future GitHub Releases are picked up through the Registry webhook.
+2. Add the ASCII-armored private key as the `GPG_PRIVATE_KEY` GitHub Actions secret and its passphrase as `PASSPHRASE`.
+3. Only once, after the first tag push under **Each release** has published a GitHub Release, use **Publish → Provider** in Terraform Registry to select the repository. Future GitHub Releases are picked up through the Registry webhook.
 
 ### Each release
 
