@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 )
@@ -138,6 +139,81 @@ func TestGetRetriesServerError(t *testing.T) {
 	}
 	if calls.Load() != 2 {
 		t.Fatalf("calls = %d, want 2", calls.Load())
+	}
+}
+
+func TestUserAgentHeader(t *testing.T) {
+	t.Parallel()
+	const userAgent = "terraform-provider-backlog/1.2.3"
+	var mu sync.Mutex
+	var got []string
+	var getCalls int
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		got = append(got, r.Method+" "+r.Header.Get("User-Agent"))
+		if r.Method == http.MethodGet {
+			getCalls++
+			if getCalls == 1 {
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
+		}
+		_, _ = io.WriteString(w, projectJSON)
+	}))
+	defer server.Close()
+	c, err := New(server.URL, "top-secret", WithHTTPClient(server.Client()), WithMaxRetries(1), WithUserAgent(userAgent))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	if _, err := c.CreateProject(ctx, ProjectInput{ProjectKey: "EXAMPLE", Name: "Example Project"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.GetProject(ctx, "123"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.UpdateProject(ctx, 123, ProjectInput{ProjectKey: "RENAMED", Name: "Renamed Project"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.DeleteProject(ctx, 123); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"POST " + userAgent,
+		"GET " + userAgent,
+		"GET " + userAgent,
+		"PATCH " + userAgent,
+		"DELETE " + userAgent,
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("requests = %q, want %q", got, want)
+	}
+	for _, request := range got {
+		if strings.Contains(request, "top-secret") {
+			t.Fatal("API key leaked into User-Agent")
+		}
+	}
+}
+
+func TestUserAgentDefaultsToGoClient(t *testing.T) {
+	t.Parallel()
+	var got atomic.Value
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got.Store(r.Header.Get("User-Agent"))
+		_, _ = io.WriteString(w, projectJSON)
+	}))
+	defer server.Close()
+	c, err := New(server.URL, "secret", WithHTTPClient(server.Client()), WithMaxRetries(0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.GetProject(context.Background(), "123"); err != nil {
+		t.Fatal(err)
+	}
+	userAgent, _ := got.Load().(string)
+	if userAgent == "" || strings.HasPrefix(userAgent, "terraform-provider-backlog") {
+		t.Fatalf("User-Agent = %q, want Go's default", userAgent)
 	}
 }
 

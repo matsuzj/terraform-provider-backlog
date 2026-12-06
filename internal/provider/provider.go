@@ -84,7 +84,8 @@ func (p *backlogProvider) Configure(ctx context.Context, req provider.ConfigureR
 		return
 	}
 
-	apiClient, err := client.New(baseURL, apiKey, p.clientOptions...)
+	options := append([]client.Option{client.WithUserAgent("terraform-provider-backlog/" + p.version)}, p.clientOptions...)
+	apiClient, err := client.New(baseURL, apiKey, options...)
 	if err != nil {
 		resp.Diagnostics.AddError("Invalid Backlog provider configuration", err.Error())
 		return
