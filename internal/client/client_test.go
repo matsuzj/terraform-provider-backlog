@@ -179,6 +179,8 @@ func TestUserAgentHeader(t *testing.T) {
 	if err := c.DeleteProject(ctx, 123); err != nil {
 		t.Fatal(err)
 	}
+	mu.Lock()
+	defer mu.Unlock()
 	want := []string{
 		"POST " + userAgent,
 		"GET " + userAgent,
