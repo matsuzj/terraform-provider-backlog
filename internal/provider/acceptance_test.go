@@ -47,6 +47,18 @@ func testAccCredentials() (baseURL, apiKey string, err error) {
 	if len(missing) > 0 {
 		return "", "", fmt.Errorf("live acceptance tests require %s; BACKLOG_BASE_URL and BACKLOG_API_KEY are never used", strings.Join(missing, " and "))
 	}
+	// The values are embedded in Terraform configuration, where "${" and "%{"
+	// start template sequences. An evaluated sequence could turn the value
+	// into null and let the provider fall back to BACKLOG_BASE_URL or
+	// BACKLOG_API_KEY, so reject them. The error names only the variable.
+	for _, v := range []struct{ name, value string }{
+		{testAccBaseURLEnv, baseURL},
+		{testAccAPIKeyEnv, apiKey},
+	} {
+		if strings.Contains(v.value, "${") || strings.Contains(v.value, "%{") {
+			return "", "", fmt.Errorf("%s must not contain \"${\" or \"%%{\"", v.name)
+		}
+	}
 	return baseURL, apiKey, nil
 }
 
@@ -131,6 +143,50 @@ func TestUnitAccCredentialsIgnoreProductionEnvironment(t *testing.T) {
 	}
 	if baseURL != "" || apiKey != "" {
 		t.Fatalf("credentials must be empty on error, got base URL %q and API key %q", baseURL, apiKey)
+	}
+}
+
+func TestUnitAccCredentialsRejectTemplateSequences(t *testing.T) {
+	const okURL = "https://example.invalid"
+	const okKey = "dummy-acc-key"
+	tests := []struct {
+		name    string
+		baseURL string
+		apiKey  string
+		wantErr string
+	}{
+		{name: "dollar sequence in base_url", baseURL: "https://${var.x}.invalid", apiKey: okKey, wantErr: testAccBaseURLEnv},
+		{name: "dollar sequence in api_key", baseURL: okURL, apiKey: "dummy${var.x}", wantErr: testAccAPIKeyEnv},
+		{name: "percent sequence", baseURL: okURL, apiKey: "dummy%{if true}x%{endif}", wantErr: testAccAPIKeyEnv},
+		{name: "plain values", baseURL: okURL, apiKey: okKey},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv(testAccBaseURLEnv, tt.baseURL)
+			t.Setenv(testAccAPIKeyEnv, tt.apiKey)
+			baseURL, apiKey, err := testAccCredentials()
+			if tt.wantErr == "" {
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+				if baseURL != tt.baseURL || apiKey != tt.apiKey {
+					t.Fatalf("got base URL %q and API key %q", baseURL, apiKey)
+				}
+				return
+			}
+			if err == nil {
+				t.Fatal("expected an error")
+			}
+			if !strings.Contains(err.Error(), tt.wantErr) {
+				t.Fatalf("error %q does not name %s", err, tt.wantErr)
+			}
+			if strings.Contains(err.Error(), tt.baseURL) || strings.Contains(err.Error(), tt.apiKey) {
+				t.Fatalf("error %q contains a credential value", err)
+			}
+			if baseURL != "" || apiKey != "" {
+				t.Fatalf("credentials must be empty on error, got base URL %q and API key %q", baseURL, apiKey)
+			}
+		})
 	}
 }
 
@@ -296,6 +352,9 @@ func TestAccProjectChildren_basic(t *testing.T) {
 			},
 			{
 				Config: testAccChildrenConfig(key, name, true),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction("backlog_project_version.test", plancheck.ResourceActionUpdate)},
+				},
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("backlog_project_version.test", "archived", "true"),
 					resource.TestCheckResourceAttr("backlog_project_version.test", "observed_archived", "true"),
