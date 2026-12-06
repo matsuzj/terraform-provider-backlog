@@ -67,18 +67,45 @@ func testAccPreCheck(t *testing.T) {
 	if _, _, err := testAccCredentials(); err != nil {
 		t.Fatal(err)
 	}
+	// During the final destroy the test framework applies an empty
+	// configuration, so the provider sees null credentials and falls back to
+	// BACKLOG_BASE_URL and BACKLOG_API_KEY. Clear them for the rest of the
+	// test so that Configure stops with an error instead of calling a
+	// production space. t.Setenv restores the values when the test ends.
+	t.Setenv("BACKLOG_BASE_URL", "")
+	t.Setenv("BACKLOG_API_KEY", "")
 }
 
+// testAccOptionalID returns the canonical decimal form of the optional ID in
+// the named variable. It skips the test when the variable is unset, and also
+// when TF_ACC is unset, so that an invalid value never fails a normal go test.
 func testAccOptionalID(t *testing.T, name string) string {
 	t.Helper()
 	value := strings.TrimSpace(os.Getenv(name))
 	if value == "" {
 		t.Skipf("%s is not set", name)
 	}
-	if _, err := strconv.ParseInt(value, 10, 64); err != nil {
-		t.Fatalf("%s must be a numeric ID: %v", name, err)
+	if os.Getenv(resource.EnvTfAcc) == "" {
+		t.Skipf("%s is not set", resource.EnvTfAcc)
 	}
-	return value
+	id, err := testAccParseOptionalID(name, value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
+
+// testAccParseOptionalID checks that value is a positive integer and returns
+// it in the canonical form Terraform keeps in state, such as "123" for "00123".
+func testAccParseOptionalID(name, value string) (string, error) {
+	n, err := strconv.ParseInt(value, 10, 64)
+	if err != nil {
+		return "", fmt.Errorf("%s must be a numeric ID: %w", name, err)
+	}
+	if n <= 0 {
+		return "", fmt.Errorf("%s must be a positive ID, got %d", name, n)
+	}
+	return strconv.FormatInt(n, 10), nil
 }
 
 func testAccProviderFactories() map[string]func() (tfprotov6.ProviderServer, error) {
@@ -187,6 +214,53 @@ func TestUnitAccCredentialsRejectTemplateSequences(t *testing.T) {
 				t.Fatalf("credentials must be empty on error, got base URL %q and API key %q", baseURL, apiKey)
 			}
 		})
+	}
+}
+
+func TestUnitAccPreCheckClearsProductionEnvironment(t *testing.T) {
+	t.Setenv("BACKLOG_BASE_URL", "https://example.invalid")
+	t.Setenv("BACKLOG_API_KEY", "dummy-production-key")
+	t.Setenv(testAccBaseURLEnv, "https://acc.example.invalid")
+	t.Setenv(testAccAPIKeyEnv, "dummy-acc-key")
+	testAccPreCheck(t)
+	for _, name := range []string{"BACKLOG_BASE_URL", "BACKLOG_API_KEY"} {
+		if v, ok := os.LookupEnv(name); !ok || v != "" {
+			t.Fatalf("%s must be set to an empty string after testAccPreCheck", name)
+		}
+	}
+}
+
+func TestUnitAccParseOptionalID(t *testing.T) {
+	tests := []struct {
+		value   string
+		want    string
+		wantErr bool
+	}{
+		{value: "123", want: "123"},
+		{value: "00123", want: "123"},
+		{value: "0", wantErr: true},
+		{value: "000", wantErr: true},
+		{value: "-1", wantErr: true},
+		{value: "abc", wantErr: true},
+		{value: "1.5", wantErr: true},
+	}
+	for _, tt := range tests {
+		got, err := testAccParseOptionalID(testAccUserIDEnv, tt.value)
+		if tt.wantErr {
+			if err == nil {
+				t.Errorf("value %q: expected an error, got %q", tt.value, got)
+			} else if !strings.Contains(err.Error(), testAccUserIDEnv) {
+				t.Errorf("value %q: error %q does not name %s", tt.value, err, testAccUserIDEnv)
+			}
+			continue
+		}
+		if err != nil {
+			t.Errorf("value %q: unexpected error: %v", tt.value, err)
+			continue
+		}
+		if got != tt.want {
+			t.Errorf("value %q: got %q, want %q", tt.value, got, tt.want)
+		}
 	}
 }
 

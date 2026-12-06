@@ -138,6 +138,8 @@ Export `BACKLOG_ACC_BASE_URL`, `BACKLOG_ACC_API_KEY` and any optional variables 
 TF_ACC=1 go test ./internal/provider/... -run '^TestAcc' -v -timeout 60m
 ```
 
+Do not set `TF_ACC_PERSIST_WORKING_DIR` or enable trace logging with `TF_LOG=trace` for these tests, because the API key could be left in plain text in the generated Terraform configuration or in the logs.
+
 Creating and deleting projects requires the API key of a space administrator.
 
 The tests never read `BACKLOG_BASE_URL` or `BACKLOG_API_KEY`, even when they are set. The provider configuration always passes `base_url` and `api_key` from the `BACKLOG_ACC_*` variables. These values are embedded in the Terraform configuration, where `${` and `%{` start template sequences; an evaluated sequence could turn the value into null and let the provider fall back to `BACKLOG_BASE_URL` or `BACKLOG_API_KEY`. For that reason, PreCheck rejects a `BACKLOG_ACC_BASE_URL` or `BACKLOG_ACC_API_KEY` value that contains `${` or `%{`, and the error names only the variable, not its value. Tests that need `BACKLOG_ACC_USER_ID` or `BACKLOG_ACC_TEAM_ID` are skipped before they reach PreCheck when that variable is not set. If `BACKLOG_ACC_BASE_URL` or `BACKLOG_ACC_API_KEY` is missing, each test that reaches PreCheck stops there before calling the API. Without `TF_ACC`, `go test ./...` skips these tests.
