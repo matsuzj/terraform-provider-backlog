@@ -40,19 +40,19 @@ The returned attributes match the managed resource wherever possible.
 ### Read-Only
 
 - `archived` (Boolean) Whether the project is archived. Backlog applies this after creation.
-- `chart_enabled` (Boolean) Enable charts.
+- `chart_enabled` (Boolean) Whether charts are enabled.
 - `display_order` (Number) Display order assigned by Backlog.
-- `grandchild_issue_enabled` (Boolean) Enable third-level subtasks. Effective only when subtasking_enabled is true.
+- `grandchild_issue_enabled` (Boolean) Whether third-level subtasks are enabled. Effective only when subtasking_enabled is true.
 - `name` (String) Project name.
-- `project_leader_can_edit_project_leader` (Boolean) Allow project administrators to manage each other.
-- `subtasking_enabled` (Boolean) Enable parent-child issues.
+- `project_leader_can_edit_project_leader` (Boolean) Whether project administrators can manage each other.
+- `subtasking_enabled` (Boolean) Whether parent-child issues are enabled.
 - `text_formatting_rule` (String) `backlog` or `markdown`.
-- `use_dev_attributes` (Boolean) Enable priorities, versions, and milestones.
-- `use_document` (Boolean) Enable Documents.
-- `use_file_sharing` (Boolean) Enable shared files.
-- `use_git` (Boolean) Enable Git.
-- `use_original_image_size_at_wiki` (Boolean) Display Wiki images at their original size.
-- `use_resolved_for_chart` (Boolean) Treat Resolved and later statuses as Closed in charts.
-- `use_subversion` (Boolean) Enable Subversion.
-- `use_wiki` (Boolean) Enable Wiki.
-- `use_wiki_tree_view` (Boolean) Enable Wiki tree view.
+- `use_dev_attributes` (Boolean) Whether priorities, versions, and milestones are enabled.
+- `use_document` (Boolean) Whether Documents are enabled.
+- `use_file_sharing` (Boolean) Whether shared files are enabled.
+- `use_git` (Boolean) Whether Git is enabled.
+- `use_original_image_size_at_wiki` (Boolean) Whether Wiki images are displayed at their original size.
+- `use_resolved_for_chart` (Boolean) Whether Resolved and later statuses are treated as Closed in charts.
+- `use_subversion` (Boolean) Whether Subversion is enabled.
+- `use_wiki` (Boolean) Whether Wiki is enabled.
+- `use_wiki_tree_view` (Boolean) Whether Wiki tree view is enabled.
