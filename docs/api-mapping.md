@@ -66,9 +66,9 @@ See the [project management guide](project-management.md) for lookup data source
 
 ## Outside the provider's scope
 
-- Managing individual Backlog issues (`backlog_issue`)
+- Managing individual Backlog issues (`backlog_issue`): issue management, not a project setting
 - Project icon (`GET /api/v2/projects/:projectIdOrKey/image`, all roles): returns image content, not a project setting
 - Project disk usage (`GET /api/v2/projects/:projectIdOrKey/diskUsage`, Administrator): a usage report, not a project setting
 - Project recent updates (`GET /api/v2/projects/:projectIdOrKey/activities`, all roles): an activity report, not a project setting
-- Wiki content and repository contents: project content, not project settings; only the feature switches such as `use_wiki` and `use_git` are managed
+- Wiki content and repository contents: project content, not project settings; the provider manages only the feature switches such as `use_wiki` and `use_git`, and repository lookups are covered by the Git data sources
 - Individual select-list custom field items: declared through `items` on `backlog_custom_field`, so there is no separate resource
