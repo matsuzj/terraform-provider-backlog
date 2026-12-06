@@ -1,0 +1,33 @@
+---
+page_title: "backlog_project Resource - backlog"
+subcategory: ""
+description: |-
+  Manages project identity, features and archive status.
+---
+
+# backlog_project (Resource)
+
+Manages project identity, features and archive status. Creating or deleting a project requires a space administrator. Project administrators can update project settings. [Backlog project API](https://developer.nulab.com/ja/docs/backlog/api/2/update-project/)
+
+## Example Usage
+
+{{ tffile .ExampleFile }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+**Defaults.** Omitted optional settings take their values from Backlog.
+
+## Import
+
+Find the project by key in [`backlog_projects`](../data-sources/projects.md). Declare the matching resource and import its numeric ID.
+
+```sh
+terraform import backlog_project.example 12345
+terraform plan
+```
+
+Compare the planned name, key and feature switches with the settings you intend to manage.
+
+## Changes and deletion
+
+Updating the project key keeps the same numeric ID. To archive at creation, the provider creates the project and then updates its archive flag. Destroy deletes the project. Set `archived = true` to keep an archived project.

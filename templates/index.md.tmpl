@@ -1,0 +1,32 @@
+---
+page_title: "Provider: Backlog"
+description: |-
+  Use the Backlog provider to manage project settings in Nulab Backlog.
+---
+
+# Backlog Provider
+
+Use the Backlog provider to manage project settings in [Nulab Backlog](https://backlog.com/). Terraform can configure project features, memberships, issue types, statuses, categories, versions, custom fields, and webhooks. Data sources can look up existing projects, settings, and Git repositories.
+
+## Example Usage
+
+```hcl
+terraform {
+  required_providers {
+    backlog = {
+      source = "matsuzj/backlog"
+    }
+  }
+}
+
+provider "backlog" {}
+
+resource "backlog_project" "example" {
+  project_key = "EXAMPLE"
+  name        = "Example Project"
+}
+```
+
+Set `BACKLOG_BASE_URL` and `BACKLOG_API_KEY` in the environment before running Terraform with this example. Creating or deleting a project requires a Backlog space administrator. Project administrators can update their projects.
+
+{{ .SchemaMarkdown | trimspace }}

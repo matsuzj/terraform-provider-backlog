@@ -1,0 +1,20 @@
+---
+page_title: "backlog_git_repository Data Source - backlog"
+subcategory: ""
+description: |-
+  Looks up a Git repository in a Backlog project.
+---
+
+# backlog_git_repository (Data Source)
+
+Looks up a Git repository in a Backlog project. Use [`backlog_git_repositories`](git_repositories.md) to list repositories in the project.
+
+## Example Usage
+
+{{ tffile .ExampleFile }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+**Notes.** Set exactly one of `id` and `name`.
+
+Terraform stores only the boolean for the Git webhook. Use [`backlog_webhook`](../resources/webhook.md) to manage project-level event subscriptions. [Backlog repository lookup API](https://developer.nulab.com/ja/docs/backlog/api/2/get-git-repository/)

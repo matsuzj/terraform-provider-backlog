@@ -31,22 +31,25 @@ type webhookModel struct {
 
 func newWebhookResource() resource.Resource {
 	return &childResource{
-		name:       "webhook",
-		collection: client.Webhooks,
-		model:      func() childModel { return &webhookModel{} },
+		name:          "webhook",
+		description:   "A project webhook belongs to the project identified by `project_id`. Changing the project replaces the resource. A space or project administrator can create a webhook. [Backlog API](https://developer.nulab.com/ja/docs/backlog/api/2/add-webhook/)",
+		idDescription: "Numeric webhook ID.",
+		collection:    client.Webhooks,
+		model:         func() childModel { return &webhookModel{} },
 		attributes: map[string]schema.Attribute{
-			"name":        schema.StringAttribute{Required: true},
-			"hook_url":    schema.StringAttribute{Required: true, Sensitive: true},
-			"description": schema.StringAttribute{Optional: true, Computed: true},
-			"all_event":   schema.BoolAttribute{Optional: true, Computed: true},
+			"name":        schema.StringAttribute{Required: true, MarkdownDescription: "Webhook name."},
+			"hook_url":    schema.StringAttribute{Required: true, Sensitive: true, MarkdownDescription: "Webhook URL. hook_url is sensitive and is stored in Terraform state. Protect the state backend."},
+			"description": schema.StringAttribute{Optional: true, Computed: true, MarkdownDescription: "Webhook description. Defaults from Backlog when omitted."},
+			"all_event":   schema.BoolAttribute{Optional: true, Computed: true, MarkdownDescription: "Use `all_event` for every event. For selected events, configure either `activity_types` or `activity_type_ids`. Defaults from Backlog when omitted."},
 			"activity_types": schema.SetAttribute{
 				Optional: true, Computed: true, ElementType: types.StringType,
+				MarkdownDescription: "Event names from the table below (Named events), for example `[\"git_push\", \"pull_request_created\"]`. Set `activity_types` to `[]` to request clearing the selection. Refresh and import return both representations when all IDs have known names. For an unrecognized ID, the full numeric set remains available and the names attribute is null.",
 				Validators: []validator.Set{
 					setvalidator.ConflictsWith(path.MatchRoot("activity_type_ids")),
 					setvalidator.ValueStringsAre(stringvalidator.OneOf(slices.Sorted(maps.Keys(activityTypeIDs))...)),
 				},
 			},
-			"activity_type_ids": schema.SetAttribute{Optional: true, Computed: true, ElementType: types.Int64Type},
+			"activity_type_ids": schema.SetAttribute{Optional: true, Computed: true, ElementType: types.Int64Type, MarkdownDescription: "Set of integers. Numeric activity type IDs. Set `activity_type_ids` to `[]` to request clearing the collection. Omit the attribute to accept the value supplied by Backlog. Defaults from Backlog when omitted."},
 		},
 	}
 }

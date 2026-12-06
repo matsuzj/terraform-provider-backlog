@@ -47,7 +47,7 @@ func (p *backlogProvider) Schema(_ context.Context, _ provider.SchemaRequest, re
 		Attributes: map[string]schema.Attribute{
 			"base_url": schema.StringAttribute{
 				Optional:            true,
-				MarkdownDescription: "Backlog space URL, for example `https://example.backlog.com`. May also be set with `BACKLOG_BASE_URL`.",
+				MarkdownDescription: "The final HTTPS URL of the Backlog space, such as `https://example.backlog.com`. When omitted, the provider reads `BACKLOG_BASE_URL`. The provider stops at redirects.",
 				Validators: []validator.String{
 					stringvalidator.RegexMatches(regexp.MustCompile(`^https://`), "must be an HTTPS URL"),
 				},
@@ -55,7 +55,7 @@ func (p *backlogProvider) Schema(_ context.Context, _ provider.SchemaRequest, re
 			"api_key": schema.StringAttribute{
 				Optional:            true,
 				Sensitive:           true,
-				MarkdownDescription: "Backlog API key. May also be set with `BACKLOG_API_KEY`.",
+				MarkdownDescription: "The Backlog API key. When omitted, the provider reads `BACKLOG_API_KEY`. The provider sends it in the `Backlog-API-Key` request header.",
 			},
 		},
 	}
@@ -108,15 +108,15 @@ func (p *backlogProvider) DataSources(_ context.Context) []func() datasource.Dat
 	return []func() datasource.DataSource{
 		NewProjectDataSource, newProjectsDataSource, newGitRepositoryDataSource, newGitRepositoriesDataSource,
 		newUsersDataSource, newTeamsDataSource,
-		collectionDataSource("administrators", client.Administrators),
-		collectionDataSource("teams", client.Teams),
-		collectionDataSource("users", client.Members),
-		collectionDataSource("statuses", client.Statuses),
-		collectionDataSource("issue_types", client.IssueTypes),
-		collectionDataSource("versions", client.Versions),
-		collectionDataSource("categories", client.Categories),
-		collectionDataSource("custom_fields", client.CustomFields),
-		collectionDataSource("webhooks", client.Webhooks),
+		collectionDataSource("administrators", "Lists users with administrator privileges in the project. Each ID is a Backlog user ID.", client.Administrators),
+		collectionDataSource("teams", "Lists the teams assigned to the project.", client.Teams),
+		collectionDataSource("users", "Lists direct project members. Membership inherited through a team is excluded.", client.Members),
+		collectionDataSource("statuses", "Lists the built-in and custom statuses available in the project.", client.Statuses),
+		collectionDataSource("issue_types", "Lists the project's issue types and their IDs.", client.IssueTypes),
+		collectionDataSource("versions", "Lists the project's versions and milestones.", client.Versions),
+		collectionDataSource("categories", "Lists the categories defined for the project.", client.Categories),
+		collectionDataSource("custom_fields", "Lists the custom fields defined for the project.", client.CustomFields),
+		collectionDataSource("webhooks", "Lists the project's webhook subscriptions.", client.Webhooks),
 	}
 }
 

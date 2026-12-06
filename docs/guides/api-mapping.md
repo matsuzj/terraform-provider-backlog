@@ -1,3 +1,7 @@
+---
+page_title: "Backlog API mapping"
+---
+
 # Backlog API mapping
 
 | Terraform operation | Backlog API | Request format | Notes |
@@ -54,9 +58,9 @@ All paths below are relative to `/api/v2/projects/{project_id}`.
 | `backlog_issue_type` | `issueTypes` | List and match numeric ID | POST collection, PATCH item, DELETE item with `substituteIssueTypeId` |
 | `backlog_webhook` | `webhooks` | GET item by numeric ID | POST collection, PATCH/DELETE item |
 
-The [project collection data sources](guides/project_collections.md) use GET on the corresponding collection paths above and return names and IDs. The direct user lookup passes `excludeGroupMembers=true`.
+The [project collection data sources](project_collections.md) use GET on the corresponding collection paths above and return names and IDs. The direct user lookup passes `excludeGroupMembers=true`.
 
-The [Git data sources](data-sources/git_repository.md) use GET on `git/repositories` for the list and `git/repositories/{repoIdOrName}` for one repository, relative to the project path above.
+The [Git data sources](../data-sources/git_repository.md) use GET on `git/repositories` for the list and `git/repositories/{repoIdOrName}` for one repository, relative to the project path above.
 
 See the [project management guide](project-management.md) for lookup data sources and the API coverage review.
 

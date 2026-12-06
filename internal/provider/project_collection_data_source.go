@@ -13,13 +13,16 @@ import (
 
 // Each collection exposes just the names and numeric IDs used for lookup and import.
 type projectCollectionDataSource struct {
-	name       string
-	collection client.ProjectCollection
-	client     *client.Client
+	name        string
+	description string
+	collection  client.ProjectCollection
+	client      *client.Client
 }
 
-func collectionDataSource(name string, collection client.ProjectCollection) func() datasource.DataSource {
-	return func() datasource.DataSource { return &projectCollectionDataSource{name: name, collection: collection} }
+func collectionDataSource(name, description string, collection client.ProjectCollection) func() datasource.DataSource {
+	return func() datasource.DataSource {
+		return &projectCollectionDataSource{name: name, description: description, collection: collection}
+	}
 }
 
 func (d *projectCollectionDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
@@ -27,11 +30,11 @@ func (d *projectCollectionDataSource) Metadata(_ context.Context, req datasource
 }
 
 func (d *projectCollectionDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
-	resp.Schema = schema.Schema{Attributes: map[string]schema.Attribute{
-		"project_id": schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}},
-		"items": schema.ListNestedAttribute{Computed: true, NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
-			"id":   schema.Int64Attribute{Computed: true},
-			"name": schema.StringAttribute{Computed: true},
+	resp.Schema = schema.Schema{MarkdownDescription: d.description, Attributes: map[string]schema.Attribute{
+		"project_id": schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, MarkdownDescription: "Positive numeric ID of the Backlog project."},
+		"items": schema.ListNestedAttribute{Computed: true, MarkdownDescription: "Matching entries. Each entry contains the following attributes.", NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
+			"id":   schema.Int64Attribute{Computed: true, MarkdownDescription: "The Backlog ID of the entry."},
+			"name": schema.StringAttribute{Computed: true, MarkdownDescription: "The display name of the entry."},
 		}}},
 	}}
 }

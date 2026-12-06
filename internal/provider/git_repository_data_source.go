@@ -33,23 +33,25 @@ func (d *gitRepositoryDataSource) Metadata(_ context.Context, req datasource.Met
 
 func (d *gitRepositoryDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	fields := map[string]schema.Attribute{
-		"id":              schema.Int64Attribute{Computed: true},
-		"name":            schema.StringAttribute{Computed: true},
-		"http_url":        schema.StringAttribute{Computed: true},
-		"ssh_url":         schema.StringAttribute{Computed: true},
-		"hook_configured": schema.BoolAttribute{Computed: true, Description: "Whether the repository has a Git webhook URL."},
+		"id":              schema.Int64Attribute{Computed: true, MarkdownDescription: "Repository ID."},
+		"name":            schema.StringAttribute{Computed: true, MarkdownDescription: "Repository name."},
+		"http_url":        schema.StringAttribute{Computed: true, MarkdownDescription: "HTTP(S) clone URL, when available."},
+		"ssh_url":         schema.StringAttribute{Computed: true, MarkdownDescription: "SSH clone URL, when available."},
+		"hook_configured": schema.BoolAttribute{Computed: true, Description: "Whether the repository has a Git webhook destination configured."},
 	}
-	project := schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}}
+	project := schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, MarkdownDescription: "Positive numeric ID of the Backlog project."}
 	if d.list {
+		resp.Schema.MarkdownDescription = "Lists Git repositories in a Backlog project. Use `backlog_git_repository` to look up one repository by ID or name."
 		resp.Schema.Attributes = map[string]schema.Attribute{
 			"project_id":   project,
-			"repositories": schema.ListNestedAttribute{Computed: true, NestedObject: schema.NestedAttributeObject{Attributes: fields}},
+			"repositories": schema.ListNestedAttribute{Computed: true, MarkdownDescription: "Repositories in the project. Each entry contains the following attributes.", NestedObject: schema.NestedAttributeObject{Attributes: fields}},
 		}
 		return
 	}
+	resp.Schema.MarkdownDescription = "Looks up a Git repository in a Backlog project. Use `backlog_git_repositories` to list repositories in the project."
 	fields["project_id"] = project
-	fields["id"] = schema.Int64Attribute{Optional: true, Computed: true, Validators: []validator.Int64{int64validator.AtLeast(1), int64validator.ExactlyOneOf(path.MatchRoot("name"))}}
-	fields["name"] = schema.StringAttribute{Optional: true, Computed: true, Validators: []validator.String{stringvalidator.LengthAtLeast(1)}}
+	fields["id"] = schema.Int64Attribute{Optional: true, Computed: true, Validators: []validator.Int64{int64validator.AtLeast(1), int64validator.ExactlyOneOf(path.MatchRoot("name"))}, MarkdownDescription: "Positive numeric ID of the Git repository. The data source also returns this value."}
+	fields["name"] = schema.StringAttribute{Optional: true, Computed: true, Validators: []validator.String{stringvalidator.LengthAtLeast(1)}, MarkdownDescription: "Repository name. The data source also returns this value."}
 	resp.Schema.Attributes = fields
 }
 

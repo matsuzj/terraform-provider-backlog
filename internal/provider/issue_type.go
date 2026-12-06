@@ -26,19 +26,21 @@ type issueTypeModel struct {
 
 func newIssueTypeResource() resource.Resource {
 	return &childResource{
-		name:       "issue_type",
-		collection: client.IssueTypes,
-		model:      func() childModel { return &issueTypeModel{} },
+		name:          "issue_type",
+		description:   "Manages a project issue type and the summary and description prefilled when someone creates an issue of that type. The Add API lists all roles for this operation. [Backlog API](https://developer.nulab.com/ja/docs/backlog/api/2/add-issue-type/)",
+		idDescription: "Issue type ID.",
+		collection:    client.IssueTypes,
+		model:         func() childModel { return &issueTypeModel{} },
 		attributes: map[string]schema.Attribute{
-			"name": schema.StringAttribute{Required: true},
-			"color": schema.StringAttribute{Required: true, Validators: []validator.String{stringvalidator.OneOf(
+			"name": schema.StringAttribute{Required: true, MarkdownDescription: "Issue type name."},
+			"color": schema.StringAttribute{Required: true, MarkdownDescription: "Choose a color from the Backlog issue type palette.", Validators: []validator.String{stringvalidator.OneOf(
 				"#e30000", "#990000", "#934981", "#814fbc", "#2779ca",
 				"#007e9a", "#7ea800", "#ff9200", "#ff3265", "#666665",
 			)}},
-			"template_summary":         schema.StringAttribute{Optional: true, Computed: true},
-			"template_description":     schema.StringAttribute{Optional: true, Computed: true},
-			"display_order":            schema.Int64Attribute{Computed: true},
-			"substitute_issue_type_id": schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, Description: "ID of the issue type that receives existing issues when this type is deleted."},
+			"template_summary":         schema.StringAttribute{Optional: true, Computed: true, MarkdownDescription: "Summary prefilled when someone creates an issue of this type. Omit to accept the remote value, or set to `\"\"` to clear."},
+			"template_description":     schema.StringAttribute{Optional: true, Computed: true, MarkdownDescription: "Description prefilled when someone creates an issue of this type. Omit to accept the remote value, or set to `\"\"` to clear. Use `file(\"${path.module}/bug.md\")` to load a Markdown template."},
+			"display_order":            schema.Int64Attribute{Computed: true, MarkdownDescription: "Integer. Issue type display order."},
+			"substitute_issue_type_id": schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, Description: "Integer. Another issue type in the same project that receives issues on deletion."},
 		},
 	}
 }

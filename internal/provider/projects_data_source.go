@@ -19,14 +19,14 @@ func (d *projectsDataSource) Metadata(_ context.Context, req datasource.Metadata
 }
 
 func (d *projectsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
-	resp.Schema = schema.Schema{Attributes: map[string]schema.Attribute{
+	resp.Schema = schema.Schema{MarkdownDescription: "Lists the Backlog projects visible to the provider credential. Match the project key to its numeric ID when preparing an import or setting `project_id` on a child resource.", Attributes: map[string]schema.Attribute{
 		"archived": schema.BoolAttribute{Optional: true, Description: "Filter by archive status. Omit to include both."},
 		"all":      schema.BoolAttribute{Optional: true, Description: "As a space administrator, include projects you have not joined."},
-		"projects": schema.ListNestedAttribute{Computed: true, NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
-			"id":          schema.Int64Attribute{Computed: true},
-			"project_key": schema.StringAttribute{Computed: true},
-			"name":        schema.StringAttribute{Computed: true},
-			"archived":    schema.BoolAttribute{Computed: true},
+		"projects": schema.ListNestedAttribute{Computed: true, MarkdownDescription: "Each object has numeric `id`, string `project_key`, string `name` and boolean `archived`. An empty result is an empty list.", NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
+			"id":          schema.Int64Attribute{Computed: true, MarkdownDescription: "Numeric project ID."},
+			"project_key": schema.StringAttribute{Computed: true, MarkdownDescription: "Project key."},
+			"name":        schema.StringAttribute{Computed: true, MarkdownDescription: "Project name."},
+			"archived":    schema.BoolAttribute{Computed: true, MarkdownDescription: "Whether the project is archived."},
 		}}},
 	}}
 }

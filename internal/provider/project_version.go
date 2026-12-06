@@ -25,17 +25,19 @@ type versionModel struct {
 
 func newVersionResource() resource.Resource {
 	return &childResource{
-		name:       "project_version",
-		collection: client.Versions,
-		model:      func() childModel { return &versionModel{} },
+		name:          "project_version",
+		description:   "A version or milestone belongs to the project identified by `project_id`. Changing the project replaces the resource. The Add API lists all roles for this operation. [Backlog API](https://developer.nulab.com/ja/docs/backlog/api/2/add-version-milestone/)",
+		idDescription: "Numeric version ID.",
+		collection:    client.Versions,
+		model:         func() childModel { return &versionModel{} },
 		attributes: map[string]schema.Attribute{
-			"name":              schema.StringAttribute{Required: true},
-			"description":       schema.StringAttribute{Optional: true, Computed: true},
-			"start_date":        schema.StringAttribute{Optional: true, Computed: true},
-			"release_due_date":  schema.StringAttribute{Optional: true, Computed: true},
-			"observed_archived": schema.BoolAttribute{Computed: true, Description: "Archive status last confirmed by Backlog. Unknown outcome after a failed archive request is represented by null until refresh."},
-			"archived":          schema.BoolAttribute{Optional: true, Computed: true},
-			"display_order":     schema.Int64Attribute{Computed: true},
+			"name":              schema.StringAttribute{Required: true, MarkdownDescription: "Version or milestone name."},
+			"description":       schema.StringAttribute{Optional: true, Computed: true, MarkdownDescription: "Version or milestone description. Defaults from Backlog when omitted."},
+			"start_date":        schema.StringAttribute{Optional: true, Computed: true, MarkdownDescription: "Start date. Dates use YYYY-MM-DD. Defaults from Backlog when omitted."},
+			"release_due_date":  schema.StringAttribute{Optional: true, Computed: true, MarkdownDescription: "Release due date. Dates use YYYY-MM-DD. Defaults from Backlog when omitted."},
+			"observed_archived": schema.BoolAttribute{Computed: true, Description: "Last confirmed archive status, as reported by Backlog. Unknown outcome after a failed archive request is represented by null until refresh."},
+			"archived":          schema.BoolAttribute{Optional: true, Computed: true, MarkdownDescription: "Whether the version is archived. Backlog applies the archive flag through an update after creating a version. If that update fails, `archived` retains the requested setting. Defaults from Backlog when omitted."},
+			"display_order":     schema.Int64Attribute{Computed: true, MarkdownDescription: "Integer. Display order assigned by Backlog."},
 		},
 	}
 }

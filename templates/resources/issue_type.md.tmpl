@@ -1,0 +1,35 @@
+---
+page_title: "backlog_issue_type Resource - backlog"
+subcategory: ""
+description: |-
+  Manages a project issue type and the summary and description prefilled when someone creates an issue of that type.
+---
+
+# backlog_issue_type (Resource)
+
+Manages a project issue type and the summary and description prefilled when someone creates an issue of that type. The Add API lists all roles for this operation. [Backlog API](https://developer.nulab.com/ja/docs/backlog/api/2/add-issue-type/)
+
+## Example Usage
+
+{{ tffile .ExampleFile }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+Issue type ID and display order are read-only.
+
+## Import
+
+Find the project ID with [`backlog_projects`](../data-sources/projects.md). In [`backlog_project_issue_types`](../data-sources/project_issue_types.md), match the existing entry by name and use its numeric `id`. The example imports project 7, object 9. Declare the resource at the address shown, then run
+
+```sh
+terraform import backlog_issue_type.bug 7/9
+terraform plan
+```
+
+The second import ID identifies the existing resource. Set `substitute_issue_type_id` to a different ID in the same project. Review the plan and apply the configuration to record that destination in state before destroying the resource.
+
+## Changes and deletion
+
+Changing the name, color or template updates the same issue type. Changing the project replaces it. On deletion Backlog moves its issues to `substitute_issue_type_id`.
+
+[Issue type deletion API](https://developer.nulab.com/docs/backlog/api/2/delete-issue-type/)
