@@ -8,6 +8,10 @@ Lists users with administrator privileges in the project. Each ID is a Backlog u
 data "backlog_project_administrators" "example" {
   project_id = 7
 }
+
+output "administrators" {
+  value = data.backlog_project_administrators.example.items
+}
 ```
 
 ## Argument Reference
