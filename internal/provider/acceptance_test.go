@@ -7,8 +7,10 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"os"
 	"strconv"
 	"strings"
@@ -136,12 +138,18 @@ resource "backlog_project" "test" {
 `, strconv.Quote(key), strconv.Quote(name))
 }
 
-func testAccCheckProjectDestroyed(s *terraform.State) error {
+// testAccAPIClient builds a client from BACKLOG_ACC_BASE_URL and
+// BACKLOG_ACC_API_KEY only.
+func testAccAPIClient() (*client.Client, error) {
 	baseURL, apiKey, err := testAccCredentials()
 	if err != nil {
-		return err
+		return nil, err
 	}
-	apiClient, err := client.New(baseURL, apiKey)
+	return client.New(baseURL, apiKey)
+}
+
+func testAccCheckProjectDestroyed(s *terraform.State) error {
+	apiClient, err := testAccAPIClient()
 	if err != nil {
 		return err
 	}
@@ -159,6 +167,139 @@ func testAccCheckProjectDestroyed(s *terraform.State) error {
 		return fmt.Errorf("project %s still exists", rs.Primary.ID)
 	}
 	return nil
+}
+
+// testAccStateProjectID returns the numeric ID of backlog_project.test in s.
+func testAccStateProjectID(s *terraform.State) (int64, error) {
+	rs, ok := s.RootModule().Resources["backlog_project.test"]
+	if !ok {
+		return 0, errors.New("backlog_project.test not found in state")
+	}
+	id, err := strconv.ParseInt(rs.Primary.Attributes["id"], 10, 64)
+	if err != nil || id <= 0 {
+		return 0, fmt.Errorf("backlog_project.test has an invalid id %q in state", rs.Primary.Attributes["id"])
+	}
+	return id, nil
+}
+
+// testAccCaptureAttr copies an attribute from the current state into dst, so
+// that a later step can compare against the value after the resource has left
+// the state.
+func testAccCaptureAttr(dst *string, address, attr string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		rs, ok := s.RootModule().Resources[address]
+		if !ok {
+			return fmt.Errorf("%s not found in state", address)
+		}
+		value := rs.Primary.Attributes[attr]
+		if value == "" {
+			return fmt.Errorf("%s has no %s in state", address, attr)
+		}
+		*dst = value
+		return nil
+	}
+}
+
+// testAccCheckProjectRemains checks that backlog_project.test still has the
+// ID captured in an earlier step and that Backlog still returns the project.
+func testAccCheckProjectRemains(projectID *string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		id, err := testAccStateProjectID(s)
+		if err != nil {
+			return err
+		}
+		if got := strconv.FormatInt(id, 10); got != *projectID {
+			return fmt.Errorf("backlog_project.test changed from %s to %s", *projectID, got)
+		}
+		apiClient, err := testAccAPIClient()
+		if err != nil {
+			return err
+		}
+		if _, err := apiClient.GetProject(context.Background(), *projectID); err != nil {
+			return fmt.Errorf("project %s must remain: %w", *projectID, err)
+		}
+		return nil
+	}
+}
+
+// testAccCheckChildAbsent asks Backlog for a collection of backlog_project.test
+// and checks that no entry has the ID captured in an earlier step, nor the
+// given name when name is not empty.
+func testAccCheckChildAbsent(collection client.ProjectCollection, id *string, name string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		projectID, err := testAccStateProjectID(s)
+		if err != nil {
+			return err
+		}
+		if *id == "" {
+			return fmt.Errorf("no %s ID was captured before removal", collection)
+		}
+		apiClient, err := testAccAPIClient()
+		if err != nil {
+			return err
+		}
+		objects, err := apiClient.ListChildren(context.Background(), collection, projectID)
+		if err != nil {
+			return fmt.Errorf("listing %s of project %d: %w", collection, projectID, err)
+		}
+		for _, obj := range objects {
+			got, err := obj.ID()
+			if err != nil {
+				return fmt.Errorf("listing %s of project %d: %w", collection, projectID, err)
+			}
+			if strconv.FormatInt(got, 10) == *id {
+				return fmt.Errorf("%s of project %d still contains ID %s", collection, projectID, *id)
+			}
+			if name == "" {
+				continue
+			}
+			var gotName string
+			if raw, ok := obj["name"]; ok && json.Unmarshal(raw, &gotName) == nil && gotName == name {
+				return fmt.Errorf("%s of project %d still contains name %q", collection, projectID, name)
+			}
+		}
+		return nil
+	}
+}
+
+// testAccGitFeatureUnavailable reports whether err shows that the space cannot
+// use Git: HTTP 403 with error code 5. It returns any other non-nil error.
+func testAccGitFeatureUnavailable(err error) (bool, error) {
+	if err == nil {
+		return false, nil
+	}
+	var apiErr *client.APIError
+	if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusForbidden {
+		for _, detail := range apiErr.Errors {
+			if detail.Code == 5 {
+				return true, nil
+			}
+		}
+	}
+	return false, err
+}
+
+// testAccCheckGitAvailability lists the Git repositories of
+// backlog_project.test and sets *unavailable when the space cannot use Git.
+// Any other error fails the step.
+func testAccCheckGitAvailability(unavailable *bool) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		projectID, err := testAccStateProjectID(s)
+		if err != nil {
+			return err
+		}
+		apiClient, err := testAccAPIClient()
+		if err != nil {
+			return err
+		}
+		_, listErr := apiClient.ListChildren(context.Background(), client.GitRepositories, projectID)
+		skip, err := testAccGitFeatureUnavailable(listErr)
+		if err != nil {
+			return fmt.Errorf("listing Git repositories of project %d: %w", projectID, err)
+		}
+		*unavailable = skip
+		return nil
+	}
 }
 
 func TestUnitAccCredentialsIgnoreProductionEnvironment(t *testing.T) {
@@ -266,6 +407,42 @@ func TestUnitAccParseOptionalID(t *testing.T) {
 	}
 }
 
+func TestUnitAccGitFeatureUnavailable(t *testing.T) {
+	gitRestricted := &client.APIError{StatusCode: http.StatusForbidden, Errors: []client.ErrorDetail{{Message: "restricted", Code: 5}}}
+	tests := []struct {
+		name     string
+		err      error
+		wantSkip bool
+		wantErr  bool
+	}{
+		{name: "no error"},
+		{name: "403 with code 5", err: gitRestricted, wantSkip: true},
+		{name: "wrapped 403 with code 5", err: fmt.Errorf("listing: %w", gitRestricted), wantSkip: true},
+		{name: "403 with code 5 among other codes", err: &client.APIError{StatusCode: http.StatusForbidden, Errors: []client.ErrorDetail{{Code: 11}, {Code: 5}}}, wantSkip: true},
+		{name: "403 with another code", err: &client.APIError{StatusCode: http.StatusForbidden, Errors: []client.ErrorDetail{{Code: 11}}}, wantErr: true},
+		{name: "403 without details", err: &client.APIError{StatusCode: http.StatusForbidden}, wantErr: true},
+		{name: "400 with code 5", err: &client.APIError{StatusCode: http.StatusBadRequest, Errors: []client.ErrorDetail{{Code: 5}}}, wantErr: true},
+		{name: "500 with code 5", err: &client.APIError{StatusCode: http.StatusInternalServerError, Errors: []client.ErrorDetail{{Code: 5}}}, wantErr: true},
+		{name: "not an APIError", err: errors.New("send Backlog request: connection refused"), wantErr: true},
+		{name: "ErrForbidden sentinel without APIError", err: client.ErrForbidden, wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			skip, err := testAccGitFeatureUnavailable(tt.err)
+			if skip != tt.wantSkip {
+				t.Errorf("skip = %t, want %t", skip, tt.wantSkip)
+			}
+			if tt.wantErr {
+				if !errors.Is(err, tt.err) {
+					t.Errorf("error = %v, want %v", err, tt.err)
+				}
+			} else if err != nil {
+				t.Errorf("unexpected error: %v", err)
+			}
+		})
+	}
+}
+
 func TestAccProject_basic(t *testing.T) {
 	suffix := acctest.RandStringFromCharSet(3, "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 	key := testAccProjectKeyPrefix + suffix
@@ -361,7 +538,7 @@ resource "backlog_custom_field" "test" {
 resource "backlog_webhook" "test" {
   project_id = backlog_project.test.id
   name       = "tfacc-webhook"
-  hook_url   = "https://example.invalid/tfacc-webhook"
+  hook_url   = "https://example.com/tfacc-webhook"
   all_event  = true
 }
 
@@ -400,6 +577,7 @@ data "backlog_project_webhooks" "test" {
 func TestAccProjectChildren_basic(t *testing.T) {
 	key := testAccProjectKey()
 	name := testAccNamePrefix + strings.ToLower(key)
+	var projectID, categoryID, versionID, statusID, issueTypeID, customFieldID, webhookID string
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
@@ -434,6 +612,38 @@ func TestAccProjectChildren_basic(t *testing.T) {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("backlog_project_version.test", "archived", "true"),
 					resource.TestCheckResourceAttr("backlog_project_version.test", "observed_archived", "true"),
+					testAccCaptureAttr(&projectID, "backlog_project.test", "id"),
+					testAccCaptureAttr(&categoryID, "backlog_project_category.test", "id"),
+					testAccCaptureAttr(&versionID, "backlog_project_version.test", "id"),
+					testAccCaptureAttr(&statusID, "backlog_project_status.test", "id"),
+					testAccCaptureAttr(&issueTypeID, "backlog_issue_type.test", "id"),
+					testAccCaptureAttr(&customFieldID, "backlog_custom_field.test", "id"),
+					testAccCaptureAttr(&webhookID, "backlog_webhook.test", "id"),
+				),
+			},
+			{
+				// Remove every child resource and data source but keep the project.
+				Config: testAccProjectConfig(key, name),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("backlog_project.test", plancheck.ResourceActionNoop),
+						plancheck.ExpectResourceAction("backlog_project_category.test", plancheck.ResourceActionDestroy),
+						plancheck.ExpectResourceAction("backlog_project_version.test", plancheck.ResourceActionDestroy),
+						plancheck.ExpectResourceAction("backlog_project_status.test", plancheck.ResourceActionDestroy),
+						plancheck.ExpectResourceAction("backlog_project_status_order.test", plancheck.ResourceActionDestroy),
+						plancheck.ExpectResourceAction("backlog_issue_type.test", plancheck.ResourceActionDestroy),
+						plancheck.ExpectResourceAction("backlog_custom_field.test", plancheck.ResourceActionDestroy),
+						plancheck.ExpectResourceAction("backlog_webhook.test", plancheck.ResourceActionDestroy),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckProjectRemains(&projectID),
+					testAccCheckChildAbsent(client.Categories, &categoryID, "tfacc-category"),
+					testAccCheckChildAbsent(client.Versions, &versionID, "tfacc-version"),
+					testAccCheckChildAbsent(client.Statuses, &statusID, "tfacc-status"),
+					testAccCheckChildAbsent(client.IssueTypes, &issueTypeID, "tfacc-issue-type"),
+					testAccCheckChildAbsent(client.CustomFields, &customFieldID, "tfacc-field"),
+					testAccCheckChildAbsent(client.Webhooks, &webhookID, "tfacc-webhook"),
 				),
 			},
 		},
@@ -443,7 +653,9 @@ func TestAccProjectChildren_basic(t *testing.T) {
 func TestAccProjectUser_basic(t *testing.T) {
 	userID := testAccOptionalID(t, testAccUserIDEnv)
 	key := testAccProjectKey()
-	config := testAccProjectConfig(key, testAccNamePrefix+strings.ToLower(key)) + fmt.Sprintf(`
+	projectConfig := testAccProjectConfig(key, testAccNamePrefix+strings.ToLower(key))
+	var projectID, memberID string
+	config := projectConfig + fmt.Sprintf(`
 resource "backlog_project_user" "test" {
   project_id = backlog_project.test.id
   user_id    = %s
@@ -459,20 +671,40 @@ data "backlog_project_users" "test" {
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProviderFactories(),
 		CheckDestroy:             testAccCheckProjectDestroyed,
-		Steps: []resource.TestStep{{
-			Config: config,
-			Check: resource.ComposeAggregateTestCheckFunc(
-				resource.TestCheckResourceAttr("backlog_project_user.test", "user_id", userID),
-				resource.TestCheckTypeSetElemNestedAttrs("data.backlog_project_users.test", "items.*", map[string]string{"id": userID}),
-			),
-		}},
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("backlog_project_user.test", "user_id", userID),
+					resource.TestCheckTypeSetElemNestedAttrs("data.backlog_project_users.test", "items.*", map[string]string{"id": userID}),
+					testAccCaptureAttr(&projectID, "backlog_project.test", "id"),
+					testAccCaptureAttr(&memberID, "backlog_project_user.test", "user_id"),
+				),
+			},
+			{
+				// Remove the membership but keep the project.
+				Config: projectConfig,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("backlog_project.test", plancheck.ResourceActionNoop),
+						plancheck.ExpectResourceAction("backlog_project_user.test", plancheck.ResourceActionDestroy),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckProjectRemains(&projectID),
+					testAccCheckChildAbsent(client.Members, &memberID, ""),
+				),
+			},
+		},
 	})
 }
 
 func TestAccProjectAdministrator_basic(t *testing.T) {
 	userID := testAccOptionalID(t, testAccUserIDEnv)
 	key := testAccProjectKey()
-	config := testAccProjectConfig(key, testAccNamePrefix+strings.ToLower(key)) + fmt.Sprintf(`
+	projectConfig := testAccProjectConfig(key, testAccNamePrefix+strings.ToLower(key))
+	var projectID, memberID, administratorID string
+	config := projectConfig + fmt.Sprintf(`
 resource "backlog_project_user" "test" {
   project_id = backlog_project.test.id
   user_id    = %s
@@ -493,20 +725,43 @@ data "backlog_project_administrators" "test" {
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProviderFactories(),
 		CheckDestroy:             testAccCheckProjectDestroyed,
-		Steps: []resource.TestStep{{
-			Config: config,
-			Check: resource.ComposeAggregateTestCheckFunc(
-				resource.TestCheckResourceAttr("backlog_project_administrator.test", "user_id", userID),
-				resource.TestCheckTypeSetElemNestedAttrs("data.backlog_project_administrators.test", "items.*", map[string]string{"id": userID}),
-			),
-		}},
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("backlog_project_administrator.test", "user_id", userID),
+					resource.TestCheckTypeSetElemNestedAttrs("data.backlog_project_administrators.test", "items.*", map[string]string{"id": userID}),
+					testAccCaptureAttr(&projectID, "backlog_project.test", "id"),
+					testAccCaptureAttr(&memberID, "backlog_project_user.test", "user_id"),
+					testAccCaptureAttr(&administratorID, "backlog_project_administrator.test", "user_id"),
+				),
+			},
+			{
+				// Remove the administrator and the membership but keep the project.
+				Config: projectConfig,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("backlog_project.test", plancheck.ResourceActionNoop),
+						plancheck.ExpectResourceAction("backlog_project_administrator.test", plancheck.ResourceActionDestroy),
+						plancheck.ExpectResourceAction("backlog_project_user.test", plancheck.ResourceActionDestroy),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckProjectRemains(&projectID),
+					testAccCheckChildAbsent(client.Administrators, &administratorID, ""),
+					testAccCheckChildAbsent(client.Members, &memberID, ""),
+				),
+			},
+		},
 	})
 }
 
 func TestAccProjectTeam_basic(t *testing.T) {
 	teamID := testAccOptionalID(t, testAccTeamIDEnv)
 	key := testAccProjectKey()
-	config := testAccProjectConfig(key, testAccNamePrefix+strings.ToLower(key)) + fmt.Sprintf(`
+	projectConfig := testAccProjectConfig(key, testAccNamePrefix+strings.ToLower(key))
+	var projectID, stateTeamID string
+	config := projectConfig + fmt.Sprintf(`
 resource "backlog_project_team" "test" {
   project_id = backlog_project.test.id
   team_id    = %s
@@ -522,13 +777,31 @@ data "backlog_project_teams" "test" {
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProviderFactories(),
 		CheckDestroy:             testAccCheckProjectDestroyed,
-		Steps: []resource.TestStep{{
-			Config: config,
-			Check: resource.ComposeAggregateTestCheckFunc(
-				resource.TestCheckResourceAttr("backlog_project_team.test", "team_id", teamID),
-				resource.TestCheckTypeSetElemNestedAttrs("data.backlog_project_teams.test", "items.*", map[string]string{"id": teamID}),
-			),
-		}},
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("backlog_project_team.test", "team_id", teamID),
+					resource.TestCheckTypeSetElemNestedAttrs("data.backlog_project_teams.test", "items.*", map[string]string{"id": teamID}),
+					testAccCaptureAttr(&projectID, "backlog_project.test", "id"),
+					testAccCaptureAttr(&stateTeamID, "backlog_project_team.test", "team_id"),
+				),
+			},
+			{
+				// Remove the team membership but keep the project.
+				Config: projectConfig,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("backlog_project.test", plancheck.ResourceActionNoop),
+						plancheck.ExpectResourceAction("backlog_project_team.test", plancheck.ResourceActionDestroy),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckProjectRemains(&projectID),
+					testAccCheckChildAbsent(client.Teams, &stateTeamID, ""),
+				),
+			},
+		},
 	})
 }
 
@@ -542,10 +815,6 @@ data "backlog_projects" "test" {
 
 data "backlog_project" "test" {
   project_key = backlog_project.test.project_key
-}
-
-data "backlog_git_repositories" "test" {
-  project_id = backlog_project.test.id
 }
 
 data "backlog_users" "test" {}
@@ -562,10 +831,45 @@ data "backlog_teams" "test" {}
 			Check: resource.ComposeAggregateTestCheckFunc(
 				resource.TestCheckTypeSetElemNestedAttrs("data.backlog_projects.test", "projects.*", map[string]string{"project_key": key}),
 				resource.TestCheckResourceAttrPair("data.backlog_project.test", "id", "backlog_project.test", "id"),
-				resource.TestCheckResourceAttr("data.backlog_git_repositories.test", "repositories.#", "0"),
 				resource.TestCheckResourceAttrSet("data.backlog_users.test", "items.0.id"),
 				resource.TestCheckResourceAttrSet("data.backlog_teams.test", "items.#"),
 			),
 		}},
 	})
+}
+
+// TestAccGitRepositories_basic is skipped, after cleanup, in a space that
+// cannot use Git (HTTP 403 with error code 5). Any other error fails it.
+func TestAccGitRepositories_basic(t *testing.T) {
+	key := testAccProjectKey()
+	projectConfig := testAccProjectConfig(key, testAccNamePrefix+strings.ToLower(key))
+	gitConfig := projectConfig + `
+data "backlog_git_repositories" "test" {
+  project_id = backlog_project.test.id
+}
+`
+	var gitUnavailable bool
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProviderFactories(),
+		CheckDestroy:             testAccCheckProjectDestroyed,
+		Steps: []resource.TestStep{
+			{
+				Config: projectConfig,
+				Check:  testAccCheckGitAvailability(&gitUnavailable),
+			},
+			{
+				SkipFunc: func() (bool, error) { return gitUnavailable, nil },
+				Config:   gitConfig,
+				Check:    resource.TestCheckResourceAttr("data.backlog_git_repositories.test", "repositories.#", "0"),
+			},
+		},
+	})
+
+	// resource.Test has returned, so the project has been destroyed and
+	// CheckDestroy has run.
+	if gitUnavailable && !t.Failed() {
+		t.Skip("the verification space cannot use Git (HTTP 403, code 5)")
+	}
 }
