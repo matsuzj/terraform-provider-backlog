@@ -129,7 +129,7 @@ The `TestAcc*` tests in `internal/provider/acceptance_test.go` create, update, i
 | `TF_ACC` | Yes | Enables Terraform acceptance tests. |
 | `BACKLOG_ACC_BASE_URL` | Yes | HTTPS URL of the verification space. |
 | `BACKLOG_ACC_API_KEY` | Yes | API key of a space administrator in the verification space. |
-| `BACKLOG_ACC_USER_ID` | No | Numeric ID of an existing test user, other than the API key's owner. Without it, the `backlog_project_user` and `backlog_project_administrator` tests are skipped. |
+| `BACKLOG_ACC_USER_ID` | No | Numeric ID of an existing test user, other than the API key's owner. The user must be a normal user (`roleType` 2); otherwise the `backlog_project_administrator` test fails with HTTP 400. Without it, the `backlog_project_user` and `backlog_project_administrator` tests are skipped. |
 | `BACKLOG_ACC_TEAM_ID` | No | Numeric ID of an existing test team. Without it, the `backlog_project_team` test is skipped. |
 
 Export `BACKLOG_ACC_BASE_URL`, `BACKLOG_ACC_API_KEY` and any optional variables in your shell without writing the key on the command line (for example, load it from a password manager), then run:
@@ -146,15 +146,28 @@ Creating and deleting projects requires the API key of a space administrator.
 
 The tests never read `BACKLOG_BASE_URL` or `BACKLOG_API_KEY`, even when they are set. PreCheck sets both to empty strings for the rest of each test; the provider treats an empty variable the same as an unset one, so if credentials are missing from a provider configuration, the provider stops with an error before calling the API. The provider configuration always passes `base_url` and `api_key` from the `BACKLOG_ACC_*` variables. These values are embedded in the Terraform configuration, where `${` and `%{` start template sequences; an evaluated sequence could turn the value into null and let the provider fall back to `BACKLOG_BASE_URL` or `BACKLOG_API_KEY`. For that reason, PreCheck rejects a `BACKLOG_ACC_BASE_URL` or `BACKLOG_ACC_API_KEY` value that contains `${` or `%{`, and the error names only the variable, not its value. Tests that need `BACKLOG_ACC_USER_ID` or `BACKLOG_ACC_TEAM_ID` are skipped before they reach PreCheck when that variable is not set. If `BACKLOG_ACC_BASE_URL` or `BACKLOG_ACC_API_KEY` is missing, each test that reaches PreCheck stops there before calling the API. Without `TF_ACC`, `go test ./...` skips these tests.
 
-**Cleanup.** Test projects use keys starting with `TFACC_` and names starting with `tfacc-`. Each test checks that its project returns 404 after destroy. If a run fails and leaves a project behind, delete it by hand in the verification space: open **Project settings → Delete project** in the Backlog web UI, or send `DELETE /api/v2/projects/{projectIdOrKey}` with the `Backlog-API-Key` header. Delete only projects whose key starts with `TFACC_`.
+**Cleanup.** Test projects use keys starting with `TFACC_` and names starting with `tfacc-`. Each test checks that its project returns 404 after destroy. If a run fails and leaves a project behind, delete it by hand in the verification space: open **Project settings → Delete project** in the Backlog web UI, or send `DELETE /api/v2/projects/{projectIdOrKey}` with the `Backlog-API-Key` header. Delete only projects whose key starts with `TFACC_`. Send the API key in the `Backlog-API-Key` header, never in the URL, for example:
+
+```shell
+# Replace TFACC_XYZ with the key of the leftover project. The key must start with TFACC_.
+curl -sS -X DELETE -H "Backlog-API-Key: $BACKLOG_ACC_API_KEY" "$BACKLOG_ACC_BASE_URL/api/v2/projects/TFACC_XYZ"
+```
 
 **Read-only checks before a release.** This is a manual procedure, not test code. With Yusuke's explicit approval before each run, use only GET requests against the verification space to confirm:
 
 - whether `/api/v2/users` caps the number of users returned and whether it supports paging;
 - how `/api/v2/teams` handles `count` and `offset`;
-- whether a project administrator's API key can call both endpoints.
+- whether a project administrator's API key can call both endpoints; for this check, use a project administrator's API key instead of the space administrator's key in `BACKLOG_ACC_API_KEY`, keeping the same `Backlog-API-Key` header form as in the example below and replacing only the key;
+- whether the results differ from the current implementation or documentation; if they do, open a separate issue.
 
-Send the API key in the `Backlog-API-Key` header, never in the URL. Record the results in an issue or pull request.
+Send the API key in the `Backlog-API-Key` header, never in the URL, for example:
+
+```shell
+curl -sS -H "Backlog-API-Key: $BACKLOG_ACC_API_KEY" "$BACKLOG_ACC_BASE_URL/api/v2/users"
+curl -sS -H "Backlog-API-Key: $BACKLOG_ACC_API_KEY" "$BACKLOG_ACC_BASE_URL/api/v2/teams?count=100&offset=0"
+```
+
+Record the results in an issue or pull request.
 
 ## Release and Registry publication
 
