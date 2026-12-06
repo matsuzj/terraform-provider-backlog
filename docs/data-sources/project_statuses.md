@@ -8,6 +8,10 @@ Lists the built-in and custom statuses available in the project.
 data "backlog_project_statuses" "example" {
   project_id = 7
 }
+
+output "statuses" {
+  value = data.backlog_project_statuses.example.items
+}
 ```
 
 ## Argument Reference

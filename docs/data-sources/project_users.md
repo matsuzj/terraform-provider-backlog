@@ -8,6 +8,10 @@ Lists direct project members. Membership inherited through a team is excluded.
 data "backlog_project_users" "example" {
   project_id = 7
 }
+
+output "users" {
+  value = data.backlog_project_users.example.items
+}
 ```
 
 ## Argument Reference
