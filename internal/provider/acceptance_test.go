@@ -534,7 +534,8 @@ resource "backlog_issue_type" "test" {
   project_id               = backlog_project.test.id
   name                     = "tfacc-issue-type"
   color                    = "#e30000"
-  substitute_issue_type_id = data.backlog_project_issue_types.defaults.items[0].id
+  # The type created by this test can come first after apply, so exclude it and use min, which does not depend on the list order.
+  substitute_issue_type_id = min([for t in data.backlog_project_issue_types.defaults.items : t.id if t.name != "tfacc-issue-type"]...)
 }
 
 resource "backlog_custom_field" "test" {
