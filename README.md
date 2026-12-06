@@ -120,6 +120,42 @@ The test suite covers authentication headers, form encoding, create/read/update/
 
 Real-space verification remains necessary for server defaults, account-plan feature availability, roles, rate-limit timing, and propagation timing. Do not run destructive tests against a production space.
 
+### Live acceptance tests
+
+The `TestAcc*` tests in `internal/provider/acceptance_test.go` create, update, import and destroy real projects and their settings. Run them only against a dedicated verification space. Never run them against a production space. Every run requires explicit approval from Yusuke (repository owner) beforehand.
+
+| Variable | Required | Meaning |
+|---|---|---|
+| `TF_ACC` | Yes | Enables Terraform acceptance tests. |
+| `BACKLOG_ACC_BASE_URL` | Yes | HTTPS URL of the verification space. |
+| `BACKLOG_ACC_API_KEY` | Yes | API key of a space administrator in the verification space. |
+| `BACKLOG_ACC_USER_ID` | No | Numeric ID of an existing test user, other than the API key's owner. Without it, the `backlog_project_user` and `backlog_project_administrator` tests are skipped. |
+| `BACKLOG_ACC_TEAM_ID` | No | Numeric ID of an existing test team. Without it, the `backlog_project_team` test is skipped. |
+
+Export `BACKLOG_ACC_BASE_URL`, `BACKLOG_ACC_API_KEY` and any optional variables in your shell without writing the key on the command line (for example, load it from a password manager), then run:
+
+```shell
+TF_ACC=1 go test ./internal/provider/... -run '^TestAcc' -count=1 -v -timeout 60m
+```
+
+`-count=1` disables the test result cache, so that a rerun with the same arguments cannot report a cached pass without checking Backlog.
+
+Before running these tests, unset every environment variable whose name starts with `TF_LOG` or `TF_ACC_LOG` (this does not include `TF_ACC` itself), such as `TF_LOG`, `TF_LOG_PATH`, `TF_LOG_PATH_MASK`, `TF_LOG_SDK_PROTO_DATA_DIR` and `TF_ACC_LOG_PATH`. `TF_LOG_PATH_MASK` and `TF_ACC_LOG_PATH` turn on trace logging by default, and `TF_LOG_SDK_PROTO_DATA_DIR` writes the raw provider configuration, including the API key, to disk even when `TF_LOG` is not set, so the administrator's API key could be left in plain text in logs or files. Also do not set `TF_ACC_PERSIST_WORKING_DIR`, because it keeps the generated Terraform configuration, which contains the API key.
+
+Creating and deleting projects requires the API key of a space administrator.
+
+The tests never read `BACKLOG_BASE_URL` or `BACKLOG_API_KEY`, even when they are set. PreCheck sets both to empty strings for the rest of each test; the provider treats an empty variable the same as an unset one, so if credentials are missing from a provider configuration, the provider stops with an error before calling the API. The provider configuration always passes `base_url` and `api_key` from the `BACKLOG_ACC_*` variables. These values are embedded in the Terraform configuration, where `${` and `%{` start template sequences; an evaluated sequence could turn the value into null and let the provider fall back to `BACKLOG_BASE_URL` or `BACKLOG_API_KEY`. For that reason, PreCheck rejects a `BACKLOG_ACC_BASE_URL` or `BACKLOG_ACC_API_KEY` value that contains `${` or `%{`, and the error names only the variable, not its value. Tests that need `BACKLOG_ACC_USER_ID` or `BACKLOG_ACC_TEAM_ID` are skipped before they reach PreCheck when that variable is not set. If `BACKLOG_ACC_BASE_URL` or `BACKLOG_ACC_API_KEY` is missing, each test that reaches PreCheck stops there before calling the API. Without `TF_ACC`, `go test ./...` skips these tests.
+
+**Cleanup.** Test projects use keys starting with `TFACC_` and names starting with `tfacc-`. Each test checks that its project returns 404 after destroy. If a run fails and leaves a project behind, delete it by hand in the verification space: open **Project settings → Delete project** in the Backlog web UI, or send `DELETE /api/v2/projects/{projectIdOrKey}` with the `Backlog-API-Key` header. Delete only projects whose key starts with `TFACC_`.
+
+**Read-only checks before a release.** This is a manual procedure, not test code. With Yusuke's explicit approval before each run, use only GET requests against the verification space to confirm:
+
+- whether `/api/v2/users` caps the number of users returned and whether it supports paging;
+- how `/api/v2/teams` handles `count` and `offset`;
+- whether a project administrator's API key can call both endpoints.
+
+Send the API key in the `Backlog-API-Key` header, never in the URL. Record the results in an issue or pull request.
+
 ## Release and Registry publication
 
 ### One-time setup
