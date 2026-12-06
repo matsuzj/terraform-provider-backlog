@@ -11,7 +11,19 @@ permissions:
 
 jobs:
   test:
+    name: test (${{ matrix.name }})
     runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: pinned
+            terraform: "1.17.3"
+            experimental: false
+          - name: latest
+            terraform: latest
+            experimental: true
     steps:
       - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,15 +38,22 @@ jobs:
       - name: Set up Terraform CLI
         uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
+          terraform_version: ${{ matrix.terraform }}
           terraform_wrapper: false
 
+      - name: Show Terraform CLI version
+        run: terraform version
+
       - name: Check go.mod and go.sum are tidy
+        if: ${{ !matrix.experimental }}
         run: go mod tidy -diff
 
       - name: Build
+        if: ${{ !matrix.experimental }}
         run: go build ./...
 
       - name: Vet
+        if: ${{ !matrix.experimental }}
         run: go vet ./...
 
       - name: Test
