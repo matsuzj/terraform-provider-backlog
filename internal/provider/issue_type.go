@@ -40,7 +40,7 @@ func newIssueTypeResource() resource.Resource {
 			"template_summary":         schema.StringAttribute{Optional: true, Computed: true, MarkdownDescription: "Summary prefilled when someone creates an issue of this type. Omit to accept the remote value, or set to `\"\"` to clear."},
 			"template_description":     schema.StringAttribute{Optional: true, Computed: true, MarkdownDescription: "Description prefilled when someone creates an issue of this type. Omit to accept the remote value, or set to `\"\"` to clear. Use `file(\"${path.module}/bug.md\")` to load a Markdown template."},
 			"display_order":            schema.Int64Attribute{Computed: true, MarkdownDescription: "Issue type display order."},
-			"substitute_issue_type_id": schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, Description: "ID of the issue type that receives existing issues when this type is deleted."},
+			"substitute_issue_type_id": schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, Description: "Another issue type in the same project that receives issues on deletion."},
 		},
 	}
 }

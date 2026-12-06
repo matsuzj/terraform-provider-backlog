@@ -47,7 +47,7 @@ func (p *backlogProvider) Schema(_ context.Context, _ provider.SchemaRequest, re
 		Attributes: map[string]schema.Attribute{
 			"base_url": schema.StringAttribute{
 				Optional:            true,
-				MarkdownDescription: "Backlog space URL, for example `https://example.backlog.com`. May also be set with `BACKLOG_BASE_URL`.",
+				MarkdownDescription: "The final HTTPS URL of the Backlog space, such as `https://example.backlog.com`. When omitted, the provider reads `BACKLOG_BASE_URL`. The provider stops at redirects.",
 				Validators: []validator.String{
 					stringvalidator.RegexMatches(regexp.MustCompile(`^https://`), "must be an HTTPS URL"),
 				},
@@ -55,7 +55,7 @@ func (p *backlogProvider) Schema(_ context.Context, _ provider.SchemaRequest, re
 			"api_key": schema.StringAttribute{
 				Optional:            true,
 				Sensitive:           true,
-				MarkdownDescription: "Backlog API key. May also be set with `BACKLOG_API_KEY`.",
+				MarkdownDescription: "The Backlog API key. When omitted, the provider reads `BACKLOG_API_KEY`. The provider sends it in the `Backlog-API-Key` request header.",
 			},
 		},
 	}

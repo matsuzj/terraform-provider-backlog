@@ -1,0 +1,24 @@
+---
+page_title: "backlog_project Data Source - backlog"
+subcategory: ""
+description: |-
+  Reads a project by exactly one of id or project_key.
+---
+
+# backlog_project (Data Source)
+
+Reads a project by exactly one of `id` or `project_key`.
+
+## Example Usage
+
+{{ tffile .ExampleFile }}
+
+```hcl
+data "backlog_project" "by_id" {
+  id = 12345
+}
+```
+
+The returned attributes match the managed resource wherever possible.
+
+{{ .SchemaMarkdown | trimspace }}

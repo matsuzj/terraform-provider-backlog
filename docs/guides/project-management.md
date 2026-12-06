@@ -18,7 +18,7 @@ resource "backlog_project_user" "lead" {
 }
 ```
 
-To revoke only the grant, remove the administrator resource and keep the user resource. [Direct membership](resources/project_user.md) · [Administrator grants](resources/project_administrator.md)
+To revoke only the grant, remove the administrator resource and keep the user resource. [Direct membership](../resources/project_user.md) · [Administrator grants](../resources/project_administrator.md)
 
 ## Add a review status between In Progress and Resolved
 
@@ -39,11 +39,11 @@ resource "backlog_project_status_order" "workflow" {
 }
 ```
 
-The reference to `review.id` lets Terraform create the status before submitting the order. Deleting the order resource preserves the current order. Deleting the review status moves its issues to status 2. [Custom statuses](resources/project_status.md) · [Status order](resources/project_status_order.md)
+The reference to `review.id` lets Terraform create the status before submitting the order. Deleting the order resource preserves the current order. Deleting the review status moves its issues to status 2. [Custom statuses](../resources/project_status.md) · [Status order](../resources/project_status_order.md)
 
 ## Finding IDs
 
-Look up the [project ID](data-sources/projects.md), then list the [project settings](guides/project_collections.md) to match each object by name. For repository IDs, clone URLs and Git webhook configuration status, use the [Git repository lookups](data-sources/git_repository.md).
+Look up the [project ID](../data-sources/projects.md), then list the [project settings](project_collections.md) to match each object by name. For repository IDs, clone URLs and Git webhook configuration status, use the [Git repository lookups](../data-sources/git_repository.md).
 
 ## API coverage notes
 

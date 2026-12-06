@@ -19,7 +19,7 @@ The provider authenticates over HTTPS with the `Backlog-API-Key` header. Use the
 
 **Look up existing settings.** Find a [project by ID or key](docs/data-sources/project.md), [list projects](docs/data-sources/projects.md), [find IDs for project settings](docs/guides/project_collections.md), list the space's [users](docs/data-sources/users.md) and [teams](docs/data-sources/teams.md) to add to a project, or [list Git repositories](docs/data-sources/git_repositories.md).
 
-**Combine resources.** Follow the [project management guide](docs/project-management.md) to grant a member administrator privileges or insert a review status into a workflow. Each resource page includes an import example. The [API mapping](docs/api-mapping.md) lists the Backlog operations used by the provider.
+**Combine resources.** Follow the [project management guide](docs/guides/project-management.md) to grant a member administrator privileges or insert a review status into a workflow. Each resource page includes an import example. The [API mapping](docs/guides/api-mapping.md) lists the Backlog operations used by the provider.
 
 ## Requirements
 
@@ -87,6 +87,14 @@ provider_installation {
 
 Then run Terraform with `TF_CLI_CONFIG_FILE` pointing to that file. Development overrides are not used for `terraform init`.
 
+### Generating documentation
+
+```shell
+go generate ./...
+```
+
+This runs tfplugindocs through `tools/generate.go` and rebuilds `docs/` from `templates/`, `examples/` and the schema descriptions. tfplugindocs uses the `terraform` found on `PATH`. Do not edit `docs/` by hand; change `templates/` or the schema descriptions instead.
+
 ## Design decisions and constraints
 
 - The Project API does not expose a project description, so this provider does not invent a `description` attribute.
@@ -98,7 +106,7 @@ Then run Terraform with `TF_CLI_CONFIG_FILE` pointing to that file. Development 
 - Calls made by one provider client are serialized, following Backlog's per-user rate-limit guidance. On 429, `X-RateLimit-Reset` is honored when present.
 - OAuth is intentionally outside Phase 1.
 
-See [Backlog API mapping](docs/api-mapping.md), [resource documentation](docs/resources/project.md), and [data source documentation](docs/data-sources/project.md).
+See [Backlog API mapping](docs/guides/api-mapping.md), [resource documentation](docs/resources/project.md), and [data source documentation](docs/data-sources/project.md).
 
 ## Testing
 

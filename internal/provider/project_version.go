@@ -32,11 +32,11 @@ func newVersionResource() resource.Resource {
 		model:         func() childModel { return &versionModel{} },
 		attributes: map[string]schema.Attribute{
 			"name":              schema.StringAttribute{Required: true, MarkdownDescription: "Version or milestone name."},
-			"description":       schema.StringAttribute{Optional: true, Computed: true, MarkdownDescription: "Version or milestone description."},
-			"start_date":        schema.StringAttribute{Optional: true, Computed: true, MarkdownDescription: "Start date. Dates use YYYY-MM-DD."},
-			"release_due_date":  schema.StringAttribute{Optional: true, Computed: true, MarkdownDescription: "Release due date. Dates use YYYY-MM-DD."},
-			"observed_archived": schema.BoolAttribute{Computed: true, Description: "Archive status last confirmed by Backlog. Unknown outcome after a failed archive request is represented by null until refresh."},
-			"archived":          schema.BoolAttribute{Optional: true, Computed: true, MarkdownDescription: "Whether the version is archived. Backlog applies the archive flag through an update after creating a version. If that update fails, `archived` retains the requested setting."},
+			"description":       schema.StringAttribute{Optional: true, Computed: true, MarkdownDescription: "Version or milestone description. Defaults from Backlog when omitted."},
+			"start_date":        schema.StringAttribute{Optional: true, Computed: true, MarkdownDescription: "Start date. Dates use YYYY-MM-DD. Defaults from Backlog when omitted."},
+			"release_due_date":  schema.StringAttribute{Optional: true, Computed: true, MarkdownDescription: "Release due date. Dates use YYYY-MM-DD. Defaults from Backlog when omitted."},
+			"observed_archived": schema.BoolAttribute{Computed: true, Description: "Last confirmed archive status, as reported by Backlog. Unknown outcome after a failed archive request is represented by null until refresh."},
+			"archived":          schema.BoolAttribute{Optional: true, Computed: true, MarkdownDescription: "Whether the version is archived. Backlog applies the archive flag through an update after creating a version. If that update fails, `archived` retains the requested setting. Defaults from Backlog when omitted."},
 			"display_order":     schema.Int64Attribute{Computed: true, MarkdownDescription: "Display order assigned by Backlog."},
 		},
 	}

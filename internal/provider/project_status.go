@@ -31,12 +31,12 @@ func newStatusResource() resource.Resource {
 		model:         func() childModel { return &statusModel{} },
 		attributes: map[string]schema.Attribute{
 			"name": schema.StringAttribute{Required: true, MarkdownDescription: "Status label."},
-			"color": schema.StringAttribute{Required: true, MarkdownDescription: "Status colors are `#ea2c00`, `#e87758`, `#e07b9a`, `#868cb7`, `#3b9dbd`, `#4caf93`, `#b0be3c`, `#eda62a`, `#f42858` and `#393939`.", Validators: []validator.String{stringvalidator.OneOf(
+			"color": schema.StringAttribute{Required: true, MarkdownDescription: "Use a value from the status palette below. Status colors are `#ea2c00`, `#e87758`, `#e07b9a`, `#868cb7`, `#3b9dbd`, `#4caf93`, `#b0be3c`, `#eda62a`, `#f42858` and `#393939`.", Validators: []validator.String{stringvalidator.OneOf(
 				"#ea2c00", "#e87758", "#e07b9a", "#868cb7", "#3b9dbd",
 				"#4caf93", "#b0be3c", "#eda62a", "#f42858", "#393939",
 			)}},
 			"display_order":        schema.Int64Attribute{Computed: true, MarkdownDescription: "Position assigned by Backlog."},
-			"substitute_status_id": schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, Description: "ID of the status assigned to existing issues when this custom status is deleted."},
+			"substitute_status_id": schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, Description: "ID of another status in this project that receives issues on deletion."},
 		},
 	}
 }

@@ -44,7 +44,7 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"project_key": schema.StringAttribute{
 				Required:            true,
 				Validators:          projectKeyValidators(),
-				MarkdownDescription: "Project key. Backlog supports updating this value in place.",
+				MarkdownDescription: "Project key. Uppercase letters, digits and underscores. Backlog supports updating this value in place.",
 			},
 			"name":                                   schema.StringAttribute{Required: true, MarkdownDescription: "Project name."},
 			"chart_enabled":                          optionalComputedBool("Enable charts."),

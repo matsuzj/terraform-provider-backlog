@@ -37,7 +37,7 @@ func (d *gitRepositoryDataSource) Schema(_ context.Context, _ datasource.SchemaR
 		"name":            schema.StringAttribute{Computed: true, MarkdownDescription: "Repository name."},
 		"http_url":        schema.StringAttribute{Computed: true, MarkdownDescription: "HTTP(S) clone URL, when available."},
 		"ssh_url":         schema.StringAttribute{Computed: true, MarkdownDescription: "SSH clone URL, when available."},
-		"hook_configured": schema.BoolAttribute{Computed: true, Description: "Whether the repository has a Git webhook URL."},
+		"hook_configured": schema.BoolAttribute{Computed: true, Description: "Whether the repository has a Git webhook destination configured."},
 	}
 	project := schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, MarkdownDescription: "Positive numeric ID of the Backlog project."}
 	if d.list {

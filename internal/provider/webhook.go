@@ -39,17 +39,17 @@ func newWebhookResource() resource.Resource {
 		attributes: map[string]schema.Attribute{
 			"name":        schema.StringAttribute{Required: true, MarkdownDescription: "Webhook name."},
 			"hook_url":    schema.StringAttribute{Required: true, Sensitive: true, MarkdownDescription: "Webhook URL. hook_url is sensitive and is stored in Terraform state. Protect the state backend."},
-			"description": schema.StringAttribute{Optional: true, Computed: true, MarkdownDescription: "Webhook description."},
-			"all_event":   schema.BoolAttribute{Optional: true, Computed: true, MarkdownDescription: "Use `all_event` for every event. For selected events, configure either `activity_types` or `activity_type_ids`."},
+			"description": schema.StringAttribute{Optional: true, Computed: true, MarkdownDescription: "Webhook description. Defaults from Backlog when omitted."},
+			"all_event":   schema.BoolAttribute{Optional: true, Computed: true, MarkdownDescription: "Use `all_event` for every event. For selected events, configure either `activity_types` or `activity_type_ids`. Defaults from Backlog when omitted."},
 			"activity_types": schema.SetAttribute{
 				Optional: true, Computed: true, ElementType: types.StringType,
-				MarkdownDescription: "Event names, for example `[\"git_push\", \"pull_request_created\"]`. Use an empty set to clear the selection. Refresh and import return both representations when all IDs have known names. For an unrecognized ID, the full numeric set remains available and the names attribute is null.",
+				MarkdownDescription: "Event names from the table below (Named events), for example `[\"git_push\", \"pull_request_created\"]`. Use an empty set to clear the selection. Refresh and import return both representations when all IDs have known names. For an unrecognized ID, the full numeric set remains available and the names attribute is null.",
 				Validators: []validator.Set{
 					setvalidator.ConflictsWith(path.MatchRoot("activity_type_ids")),
 					setvalidator.ValueStringsAre(stringvalidator.OneOf(slices.Sorted(maps.Keys(activityTypeIDs))...)),
 				},
 			},
-			"activity_type_ids": schema.SetAttribute{Optional: true, Computed: true, ElementType: types.Int64Type, MarkdownDescription: "Numeric activity type IDs. Set `activity_type_ids` to `[]` to request clearing the collection. Omit the attribute to accept the value supplied by Backlog."},
+			"activity_type_ids": schema.SetAttribute{Optional: true, Computed: true, ElementType: types.Int64Type, MarkdownDescription: "Numeric activity type IDs. Set `activity_type_ids` to `[]` to request clearing the collection. Omit the attribute to accept the value supplied by Backlog. Defaults from Backlog when omitted."},
 		},
 	}
 }
