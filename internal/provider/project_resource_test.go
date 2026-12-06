@@ -174,7 +174,7 @@ func TestProviderEnvironmentFallback(t *testing.T) {
 	if got := valueOrEnv(types.StringNull(), "BACKLOG_BASE_URL"); got != "https://example.backlog.com" {
 		t.Fatalf("base URL = %q", got)
 	}
-	if got := valueOrEnv(types.StringValue("configured"), "BACKLOG_API_KEY"); got != "configured" {
+	if got := valueOrEnv(types.StringValue("configured"), "BACKLOG_API_KEY"); got != "broken-on-purpose" {
 		t.Fatalf("API key = %q", got)
 	}
 }
