@@ -21,7 +21,7 @@ output "teams" {
 }
 ```
 
-### Add a team to a project by name
+**Add a team to a project by name.**
 
 ```hcl
 data "backlog_teams" "all" {}
@@ -53,8 +53,6 @@ Read-Only:
 
 This data source has no arguments.
 
-### Personal data
-
-Only `id` and `name` are stored in Terraform state. Team members (`members`), which include users' email addresses, are not stored.
+**Personal data.** Only `id` and `name` are stored in Terraform state. Team members (`members`), which include users' email addresses, are not stored.
 
 [Backlog team list API](https://developer.nulab.com/ja/docs/backlog/api/2/get-list-of-teams/)

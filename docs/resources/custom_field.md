@@ -51,9 +51,7 @@ resource "backlog_custom_field" "example" {
 
 - `id` (Number) Numeric custom field ID.
 
-### Notes
-
-Backlog field types are text (1), sentence (2), number (3), date (4), single list (5), multiple list (6), checkbox (7), and radio (8). Changing type replaces the field. Number fields accept number_min, number_max, initial_value and unit. Date fields accept date_min, date_max, initial_value_type, initial_date and initial_shift. List fields accept ordered item names, allow_input and allow_add_item. applicable_issue_types holds numeric issue type IDs.
+**Notes.** Backlog field types are text (1), sentence (2), number (3), date (4), single list (5), multiple list (6), checkbox (7), and radio (8). Changing type replaces the field. Number fields accept number_min, number_max, initial_value and unit. Date fields accept date_min, date_max, initial_value_type, initial_date and initial_shift. List fields accept ordered item names, allow_input and allow_add_item. applicable_issue_types holds numeric issue type IDs.
 
 Set `applicable_issue_types` or `items` to `[]` to request clearing the collection. Omit the attribute to accept the value supplied by Backlog.
 

@@ -45,7 +45,7 @@ Read-Only:
 - `name` (String) Project name.
 - `project_key` (String) Project key.
 
-### Filters and results
+**Filters and results.**
 
 | Attribute | Type | Behavior |
 |---|---|---|

@@ -93,7 +93,7 @@ Then run Terraform with `TF_CLI_CONFIG_FILE` pointing to that file. Development 
 go generate ./...
 ```
 
-This runs tfplugindocs through `tools/generate.go` and rebuilds `docs/` from `templates/`, `examples/` and the schema descriptions. tfplugindocs uses the `terraform` found on `PATH`. Do not edit `docs/` by hand; change `templates/` or the schema descriptions instead.
+This runs tfplugindocs through `tools/generate.go` and rebuilds `docs/` from `templates/`, `examples/` and the schema descriptions. tfplugindocs uses the `terraform` found on `PATH`. If `terraform` is not on `PATH`, tfplugindocs downloads the latest Terraform release instead, so install Terraform first; this repository does not pass `--tf-version`. Do not edit `docs/` by hand; change `templates/` or the schema descriptions instead.
 
 ## Design decisions and constraints
 

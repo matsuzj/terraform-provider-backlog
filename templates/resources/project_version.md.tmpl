@@ -15,9 +15,7 @@ A version or milestone belongs to the project identified by `project_id`. Changi
 
 {{ .SchemaMarkdown | trimspace }}
 
-### Dates and archiving
-
-Dates use YYYY-MM-DD. Backlog applies the archive flag through an update after creating a version. If that update fails, Terraform keeps the new version ID and emits a warning. `archived` retains the requested setting and `observed_archived` is null until refresh. The next normal plan checks Backlog and schedules an in-place update if needed.
+**Dates and archiving.** Dates use YYYY-MM-DD. Backlog applies the archive flag through an update after creating a version. If that update fails, Terraform keeps the new version ID and emits a warning. `archived` retains the requested setting and `observed_archived` is null until refresh. The next normal plan checks Backlog and schedules an in-place update if needed.
 
 ## Import
 

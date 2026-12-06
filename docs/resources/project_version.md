@@ -41,9 +41,7 @@ resource "backlog_project_version" "example" {
 - `id` (Number) Numeric version ID.
 - `observed_archived` (Boolean) Last confirmed archive status, as reported by Backlog. Unknown outcome after a failed archive request is represented by null until refresh.
 
-### Dates and archiving
-
-Dates use YYYY-MM-DD. Backlog applies the archive flag through an update after creating a version. If that update fails, Terraform keeps the new version ID and emits a warning. `archived` retains the requested setting and `observed_archived` is null until refresh. The next normal plan checks Backlog and schedules an in-place update if needed.
+**Dates and archiving.** Dates use YYYY-MM-DD. Backlog applies the archive flag through an update after creating a version. If that update fails, Terraform keeps the new version ID and emits a warning. `archived` retains the requested setting and `observed_archived` is null until refresh. The next normal plan checks Backlog and schedules an in-place update if needed.
 
 ## Import
 

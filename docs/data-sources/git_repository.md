@@ -40,8 +40,6 @@ output "clone_url" {
 - `http_url` (String) HTTP(S) clone URL, when available.
 - `ssh_url` (String) SSH clone URL, when available.
 
-### Notes
-
-Set exactly one of `id` and `name`.
+**Notes.** Set exactly one of `id` and `name`.
 
 Terraform stores only the boolean for the Git webhook. Use [`backlog_webhook`](../resources/webhook.md) to manage project-level event subscriptions. [Backlog repository lookup API](https://developer.nulab.com/ja/docs/backlog/api/2/get-git-repository/)

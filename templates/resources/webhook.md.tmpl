@@ -15,15 +15,11 @@ A project webhook belongs to the project identified by `project_id`. Changing th
 
 {{ .SchemaMarkdown | trimspace }}
 
-### Notes
-
-hook_url is sensitive and is stored in Terraform state. Protect the state backend. Use `all_event` for every event. For selected events, configure either `activity_types` or `activity_type_ids`.
+**Notes.** hook_url is sensitive and is stored in Terraform state. Protect the state backend. Use `all_event` for every event. For selected events, configure either `activity_types` or `activity_type_ids`.
 
 Set `activity_type_ids` to `[]` to request clearing the collection. Omit the attribute to accept the value supplied by Backlog.
 
-### Named events
-
-Set `all_event = false` and, for example, `activity_types = ["git_push", "pull_request_created"]`. Use an empty set to clear the selection. Refresh and import return both representations when all IDs have known names. For an unrecognized ID, the full numeric set remains available and the names attribute is null.
+**Named events.** Set `all_event = false` and, for example, `activity_types = ["git_push", "pull_request_created"]`. Set `activity_types` to `[]` to request clearing the selection. Refresh and import return both representations when all IDs have known names. For an unrecognized ID, the full numeric set remains available and the names attribute is null.
 
 | ID | Event | ID | Event |
 |---:|---|---:|---|

@@ -35,9 +35,7 @@ resource "backlog_project_status" "review" {
 - `display_order` (Number) Position assigned by Backlog.
 - `id` (Number) Custom status ID.
 
-### Status colors
-
-Status colors are `#ea2c00`, `#e87758`, `#e07b9a`, `#868cb7`, `#3b9dbd`, `#4caf93`, `#b0be3c`, `#eda62a`, `#f42858` and `#393939`.
+**Status colors.** Status colors are `#ea2c00`, `#e87758`, `#e07b9a`, `#868cb7`, `#3b9dbd`, `#4caf93`, `#b0be3c`, `#eda62a`, `#f42858` and `#393939`.
 
 ## Import
 

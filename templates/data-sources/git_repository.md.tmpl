@@ -15,8 +15,6 @@ Looks up a Git repository in a Backlog project. Use [`backlog_git_repositories`]
 
 {{ .SchemaMarkdown | trimspace }}
 
-### Notes
-
-Set exactly one of `id` and `name`.
+**Notes.** Set exactly one of `id` and `name`.
 
 Terraform stores only the boolean for the Git webhook. Use [`backlog_webhook`](../resources/webhook.md) to manage project-level event subscriptions. [Backlog repository lookup API](https://developer.nulab.com/ja/docs/backlog/api/2/get-git-repository/)

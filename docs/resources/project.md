@@ -52,9 +52,7 @@ resource "backlog_project" "example" {
 - `display_order` (Number) Server-managed display order.
 - `id` (Number) Stable numeric project ID assigned by Backlog.
 
-### Defaults
-
-Omitted optional settings take their values from Backlog.
+**Defaults.** Omitted optional settings take their values from Backlog.
 
 ## Import
 

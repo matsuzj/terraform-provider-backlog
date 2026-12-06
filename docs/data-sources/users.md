@@ -21,9 +21,7 @@ output "users" {
 }
 ```
 
-### Add a user to a project by login ID
-
-`backlog_project_user.user_id` takes the numeric `id`, not the string `user_id`.
+**Add a user to a project by login ID.** `backlog_project_user.user_id` takes the numeric `id`, not the string `user_id`.
 
 ```hcl
 data "backlog_users" "all" {}
@@ -56,8 +54,6 @@ Read-Only:
 
 This data source has no arguments.
 
-### Personal data
-
-Only `id`, `user_id` and `name` are stored in Terraform state. Email addresses (`mailAddress`), Nulab account details, role type, language and last login time are not stored.
+**Personal data.** Only `id`, `user_id` and `name` are stored in Terraform state. Email addresses (`mailAddress`), Nulab account details, role type, language and last login time are not stored.
 
 [Backlog user list API](https://developer.nulab.com/ja/docs/backlog/api/2/get-user-list/)
