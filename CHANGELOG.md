@@ -7,15 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-
-- API requests now send a `User-Agent` header of the form `terraform-provider-backlog/VERSION`.
-
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-12-07
 
 ### Added
 
 - Provider configuration with `base_url` and `api_key` (sensitive). When omitted, they are read from the `BACKLOG_BASE_URL` and `BACKLOG_API_KEY` environment variables; explicit configuration takes precedence.
+- API requests now send a `User-Agent` header of the form `terraform-provider-backlog/VERSION`.
 - Resources:
   - `backlog_project`: manages project identity, features and archive status.
   - `backlog_project_user`: manages direct project membership.
