@@ -79,5 +79,9 @@ jobs:
             exit 1
           fi
 
+      - name: Validate examples
+        if: ${{ !matrix.experimental }}
+        run: bash tools/validate-examples.sh
+
       - name: Test
         run: go test ./...
