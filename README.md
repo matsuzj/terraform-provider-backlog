@@ -114,11 +114,17 @@ Real-space verification remains necessary for server defaults, account-plan feat
 
 ## Release and Registry publication
 
-1. Make `matsuzj/terraform-provider-backlog` public on GitHub and push the release commit.
-2. Create an RSA GPG signing key and register its ASCII-armored public key in Terraform Registry under **User Settings → Signing Keys**.
-3. Add the ASCII-armored private key as the `GPG_PRIVATE_KEY` GitHub Actions secret and its passphrase as `PASSPHRASE`.
-4. Push a semantic version tag such as `v0.1.0`. The [release workflow](.github/workflows/release.yml) runs GoReleaser to publish the provider ZIPs, Protocol v6 manifest, checksums, and detached GPG signature on GitHub Releases.
-5. In Terraform Registry, use **Publish → Provider** to select the repository for the first release. Future GitHub Releases are picked up through the Registry webhook.
+### One-time setup
+
+1. Create an RSA GPG signing key and register its ASCII-armored public key in Terraform Registry under **User Settings → Signing Keys**.
+2. Add the ASCII-armored private key as the `GPG_PRIVATE_KEY` GitHub Actions secret and its passphrase as `PASSPHRASE`. The [release workflow](.github/workflows/release.yml) reads these two secrets.
+3. After the first release, use **Publish → Provider** in Terraform Registry to select the repository. Future GitHub Releases are picked up through the Registry webhook.
+
+### Each release
+
+1. Push the release commit to `main`.
+2. Confirm that the test workflow passes on that commit. See [Testing](#testing).
+3. Push a semantic version tag such as `v0.1.0`. The tag must match `v[0-9]*`, the tag pattern that triggers the release workflow. The [release workflow](.github/workflows/release.yml) runs GoReleaser to publish the provider ZIPs, Protocol v6 manifest, checksums, and detached GPG signature on GitHub Releases.
 
 [HashiCorp's provider publication guide](https://developer.hashicorp.com/terraform/registry/providers/publishing) covers signing key setup and troubleshooting.
 
