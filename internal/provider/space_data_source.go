@@ -10,7 +10,7 @@ import (
 	"github.com/matsuzj/terraform-provider-backlog/internal/client"
 )
 
-// Space-wide lists expose only IDs and names; personal data is not stored in state.
+// State keeps id, user_id and name for users, and id and name for teams; mailAddress, members and other fields are not stored.
 type spaceDataSource struct {
 	teams  bool
 	client *client.Client
@@ -47,7 +47,7 @@ func (d *spaceDataSource) Configure(_ context.Context, req datasource.ConfigureR
 	resp.Diagnostics.Append(configureClient(req.ProviderData, &d.client)...)
 }
 
-func (d *spaceDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
+func (d *spaceDataSource) Read(ctx context.Context, _ datasource.ReadRequest, resp *datasource.ReadResponse) {
 	var items any
 	var err error
 	if d.teams {

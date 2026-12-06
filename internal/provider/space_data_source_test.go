@@ -79,6 +79,41 @@ func TestTeamsDataSourcePaginates(t *testing.T) {
 	}
 }
 
+func teamPage(from, to int) []map[string]any {
+	page := []map[string]any{}
+	for i := from; i < to; i++ {
+		page = append(page, map[string]any{"id": i + 1, "name": fmt.Sprintf("team-%d", i+1)})
+	}
+	return page
+}
+
+func TestTeamsDataSourceExactlyOneFullPage(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		offset, _ := strconv.Atoi(r.URL.Query().Get("offset"))
+		json.NewEncoder(w).Encode(teamPage(offset, min(offset+100, 100)))
+	}))
+	defer server.Close()
+	const address = "data.backlog_teams.all"
+	resource.UnitTest(t, resource.TestCase{ProtoV6ProviderFactories: testFactories(server.Client()), Steps: []resource.TestStep{
+		{Config: providerConfig(server.URL) + `data "backlog_teams" "all" {}`,
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr(address, "items.#", "100"),
+				resource.TestCheckResourceAttr(address, "items.99.id", "100"),
+			)},
+	}})
+}
+
+func TestTeamsDataSourceOffsetIgnored(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(teamPage(0, 100))
+	}))
+	defer server.Close()
+	resource.UnitTest(t, resource.TestCase{ProtoV6ProviderFactories: testFactories(server.Client()), Steps: []resource.TestStep{
+		{Config: providerConfig(server.URL) + `data "backlog_teams" "all" {}`,
+			ExpectError: regexp.MustCompile(`(?s)Could not list teams.*team pagination is not advancing`)},
+	}})
+}
+
 func TestUsersAndTeamsForbidden(t *testing.T) {
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusForbidden)
