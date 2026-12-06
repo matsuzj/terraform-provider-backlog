@@ -263,20 +263,25 @@ func testAccCheckChildAbsent(collection client.ProjectCollection, id *string, na
 }
 
 // testAccGitFeatureUnavailable reports whether err shows that the space cannot
-// use Git: HTTP 403 with error code 5. It returns any other non-nil error.
+// use Git. It returns true only for an HTTP 403 APIError that has at least one
+// error detail, where every detail has code 5 and a message containing
+// "featureRestricted" (for example msg.featureRestrictedError.title.git).
+// For any other non-nil error, including a 403 that also carries another code
+// or another message, it returns false and the original error.
 func testAccGitFeatureUnavailable(err error) (bool, error) {
 	if err == nil {
 		return false, nil
 	}
 	var apiErr *client.APIError
-	if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusForbidden {
-		for _, detail := range apiErr.Errors {
-			if detail.Code == 5 {
-				return true, nil
-			}
+	if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusForbidden || len(apiErr.Errors) == 0 {
+		return false, err
+	}
+	for _, detail := range apiErr.Errors {
+		if detail.Code != 5 || !strings.Contains(detail.Message, "featureRestricted") {
+			return false, err
 		}
 	}
-	return false, err
+	return true, nil
 }
 
 // testAccCheckGitAvailability lists the Git repositories of
@@ -408,7 +413,8 @@ func TestUnitAccParseOptionalID(t *testing.T) {
 }
 
 func TestUnitAccGitFeatureUnavailable(t *testing.T) {
-	gitRestricted := &client.APIError{StatusCode: http.StatusForbidden, Errors: []client.ErrorDetail{{Message: "restricted", Code: 5}}}
+	const restrictedMessage = "msg.featureRestrictedError.title.git"
+	gitRestricted := &client.APIError{StatusCode: http.StatusForbidden, Errors: []client.ErrorDetail{{Message: restrictedMessage, Code: 5}}}
 	tests := []struct {
 		name     string
 		err      error
@@ -416,13 +422,15 @@ func TestUnitAccGitFeatureUnavailable(t *testing.T) {
 		wantErr  bool
 	}{
 		{name: "no error"},
-		{name: "403 with code 5", err: gitRestricted, wantSkip: true},
-		{name: "wrapped 403 with code 5", err: fmt.Errorf("listing: %w", gitRestricted), wantSkip: true},
-		{name: "403 with code 5 among other codes", err: &client.APIError{StatusCode: http.StatusForbidden, Errors: []client.ErrorDetail{{Code: 11}, {Code: 5}}}, wantSkip: true},
-		{name: "403 with another code", err: &client.APIError{StatusCode: http.StatusForbidden, Errors: []client.ErrorDetail{{Code: 11}}}, wantErr: true},
+		{name: "403 with code 5 and featureRestricted message", err: gitRestricted, wantSkip: true},
+		{name: "wrapped 403 with code 5 and featureRestricted message", err: fmt.Errorf("listing: %w", gitRestricted), wantSkip: true},
+		{name: "403 with featureRestricted code 5 and code 11", err: &client.APIError{StatusCode: http.StatusForbidden, Errors: []client.ErrorDetail{{Message: restrictedMessage, Code: 5}, {Code: 11}}}, wantErr: true},
+		{name: "403 with code 5 and another message", err: &client.APIError{StatusCode: http.StatusForbidden, Errors: []client.ErrorDetail{{Message: "msg.noPermission", Code: 5}}}, wantErr: true},
+		{name: "403 with code 5 and empty message", err: &client.APIError{StatusCode: http.StatusForbidden, Errors: []client.ErrorDetail{{Code: 5}}}, wantErr: true},
+		{name: "403 with code 11 only", err: &client.APIError{StatusCode: http.StatusForbidden, Errors: []client.ErrorDetail{{Code: 11}}}, wantErr: true},
 		{name: "403 without details", err: &client.APIError{StatusCode: http.StatusForbidden}, wantErr: true},
-		{name: "400 with code 5", err: &client.APIError{StatusCode: http.StatusBadRequest, Errors: []client.ErrorDetail{{Code: 5}}}, wantErr: true},
-		{name: "500 with code 5", err: &client.APIError{StatusCode: http.StatusInternalServerError, Errors: []client.ErrorDetail{{Code: 5}}}, wantErr: true},
+		{name: "400 with code 5 and featureRestricted message", err: &client.APIError{StatusCode: http.StatusBadRequest, Errors: []client.ErrorDetail{{Message: restrictedMessage, Code: 5}}}, wantErr: true},
+		{name: "500 with code 5 and featureRestricted message", err: &client.APIError{StatusCode: http.StatusInternalServerError, Errors: []client.ErrorDetail{{Message: restrictedMessage, Code: 5}}}, wantErr: true},
 		{name: "not an APIError", err: errors.New("send Backlog request: connection refused"), wantErr: true},
 		{name: "ErrForbidden sentinel without APIError", err: client.ErrForbidden, wantErr: true},
 	}
