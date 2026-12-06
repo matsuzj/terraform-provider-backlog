@@ -41,10 +41,16 @@ func WithMaxRetries(maxRetries int) Option {
 	return func(c *Client) { c.maxRetries = maxRetries }
 }
 
+// WithUserAgent sets the User-Agent header sent with every request.
+func WithUserAgent(userAgent string) Option {
+	return func(c *Client) { c.userAgent = userAgent }
+}
+
 // Client is a small Backlog API v2 client.
 type Client struct {
 	baseURL    *url.URL
 	apiKey     string
+	userAgent  string
 	httpClient *http.Client
 	maxRetries int
 	requestMu  sync.Mutex
@@ -161,6 +167,9 @@ func (c *Client) doQuery(ctx context.Context, method, apiPath string, query, for
 		}
 		req.Header.Set("Accept", "application/json")
 		req.Header.Set("Backlog-API-Key", c.apiKey)
+		if c.userAgent != "" {
+			req.Header.Set("User-Agent", c.userAgent)
+		}
 		if form != nil {
 			req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		}

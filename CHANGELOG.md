@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- API requests now send a `User-Agent` header of the form `terraform-provider-backlog/VERSION`.
+
 ## [0.1.0] - Unreleased
 
 ### Added
