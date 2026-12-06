@@ -24,7 +24,7 @@ The provider authenticates over HTTPS with the `Backlog-API-Key` header. Use the
 ## Requirements
 
 - Go 1.26.5 or later
-- Terraform 1.x (Protocol v6)
+- Terraform CLI 1.17.3 is tested in CI. The latest Terraform release is also tested but allowed to fail. Other Terraform 1.x releases that support plugin protocol v6 may work but are not tested.
 - A Backlog administrator API key for project create/delete; project administrators can update projects
 
 ## Usage
@@ -114,7 +114,7 @@ See [Backlog API mapping](docs/guides/api-mapping.md), [resource documentation](
 
 The [test workflow](.github/workflows/test.yml) runs on every push to `main` and on pull requests. The `test (pinned)` job runs `go mod tidy -diff`, `go build ./...`, `go vet ./...`, `go generate ./...` followed by a check that `docs/` has no differences and no untracked files, a run of `terraform validate` on the resource, data source, provider and integration examples (`tools/validate-examples.sh`), and `go test ./...` with a pinned Terraform CLI version; if it fails, the whole workflow fails. The `test (latest)` job runs `go test ./...` with the latest Terraform CLI and is allowed to fail. It skips `go mod tidy -diff`, `go build ./...`, and `go vet ./...` because they do not depend on the Terraform CLI version and already run in the `test (pinned)` job, and it skips the docs generation and check, which run only with the pinned CLI; the `test (latest)` job runs the same `go test ./...` only to check compatibility with the latest CLI.
 
-The pinned Terraform CLI version is not updated automatically. If `test (latest)` fails, investigate the cause and either fix the provider or record in an issue why the pinned version stays. When a new minor version is released and `test (latest)` passes, open a pull request by hand that bumps the pinned version. That pull request changes only the value in `test.yml` and includes no other changes.
+The pinned Terraform CLI version is not updated automatically. If `test (latest)` fails, investigate the cause and either fix the provider or record in an issue why the pinned version stays. When a new minor version is released and `test (latest)` passes, open a pull request by hand that bumps the pinned version. That pull request changes only the pinned version in `test.yml` and the matching Terraform version in Requirements, and includes no other changes.
 
 The test suite covers authentication headers, form encoding, create/read/update/delete, mutable project keys, import, data-source lookup, error classification, 404 state removal, safe retry behavior, environment fallback, and credential redaction from errors.
 
