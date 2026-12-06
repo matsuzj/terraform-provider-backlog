@@ -39,7 +39,7 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"id": schema.Int64Attribute{
 				Computed:            true,
 				PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
-				MarkdownDescription: "Stable numeric project ID assigned by Backlog.",
+				MarkdownDescription: "Integer. Stable numeric project ID assigned by Backlog.",
 			},
 			"project_key": schema.StringAttribute{
 				Required:            true,
@@ -65,7 +65,7 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				MarkdownDescription: "Text formatting rule: backlog or markdown.",
 			},
 			"archived":           optionalComputedBool("Whether the project is archived. Backlog applies this after creation."),
-			"display_order":      schema.Int64Attribute{Computed: true, MarkdownDescription: "Server-managed display order."},
+			"display_order":      schema.Int64Attribute{Computed: true, MarkdownDescription: "Integer. Server-managed display order."},
 			"use_dev_attributes": optionalComputedBool("Enable priorities, versions, and milestones."),
 		},
 	}

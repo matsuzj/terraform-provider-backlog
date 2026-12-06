@@ -40,8 +40,8 @@ variable "fallback_issue_type_id" {
 
 - `color` (String) Choose a color from the Backlog issue type palette.
 - `name` (String) Issue type name.
-- `project_id` (Number) Numeric project ID.
-- `substitute_issue_type_id` (Number) Another issue type in the same project that receives issues on deletion.
+- `project_id` (Number) Integer. Numeric project ID.
+- `substitute_issue_type_id` (Number) Integer. Another issue type in the same project that receives issues on deletion.
 
 ### Optional
 
@@ -50,8 +50,8 @@ variable "fallback_issue_type_id" {
 
 ### Read-Only
 
-- `display_order` (Number) Issue type display order.
-- `id` (Number) Issue type ID.
+- `display_order` (Number) Integer. Issue type display order.
+- `id` (Number) Integer. Issue type ID.
 
 Issue type ID and display order are read-only.
 

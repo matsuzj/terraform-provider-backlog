@@ -24,8 +24,8 @@ resource "backlog_project_status_order" "workflow" {
 
 ### Required
 
-- `project_id` (Number) Numeric project ID.
-- `status_ids` (List of Number) Every built-in and custom status ID, exactly once, in the desired order.
+- `project_id` (Number) Integer. Numeric project ID.
+- `status_ids` (List of Number) List of integers. Every built-in and custom status ID, exactly once, in the desired order.
 
 **Order constraints.** Keep Open first, Closed last and In Progress before Resolved. Include every status already in the project. The example references a [managed review status](project_status.md).
 

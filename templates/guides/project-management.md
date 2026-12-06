@@ -1,3 +1,7 @@
+---
+page_title: "Project management"
+---
+
 # Project management
 
 The project resource manages project identity, feature switches, formatting and archiving. Project-scoped resources manage direct membership, administrator grants, team assignments, issue types and templates, custom statuses and their order, categories, versions, custom fields and webhooks. The [API mapping](api-mapping.md) lists the operations for each resource.

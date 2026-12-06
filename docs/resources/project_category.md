@@ -24,12 +24,12 @@ resource "backlog_project_category" "example" {
 ### Required
 
 - `name` (String) Category name.
-- `project_id` (Number) Numeric project ID.
+- `project_id` (Number) Integer. Numeric project ID.
 
 ### Read-Only
 
-- `display_order` (Number) Display order assigned by Backlog.
-- `id` (Number) Numeric category ID.
+- `display_order` (Number) Integer. Display order assigned by Backlog.
+- `id` (Number) Integer. Numeric category ID.
 
 ## Import
 

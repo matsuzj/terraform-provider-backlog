@@ -26,21 +26,21 @@ resource "backlog_custom_field" "example" {
 ### Required
 
 - `name` (String) Custom field name.
-- `project_id` (Number) Numeric project ID.
-- `type_id` (Number) Field type. Backlog field types are text (1), sentence (2), number (3), date (4), single list (5), multiple list (6), checkbox (7), and radio (8). Changing type replaces the field.
+- `project_id` (Number) Integer. Numeric project ID.
+- `type_id` (Number) Integer. Field type. Backlog field types are text (1), sentence (2), number (3), date (4), single list (5), multiple list (6), checkbox (7), and radio (8). Changing type replaces the field.
 
 ### Optional
 
 - `allow_add_item` (Boolean) Allow adding items. List fields only. Defaults from Backlog when omitted.
 - `allow_input` (Boolean) Allow input. List fields only. Defaults from Backlog when omitted.
-- `applicable_issue_types` (Set of Number) Numeric issue type IDs. Set to `[]` to request clearing the collection. Omit the attribute to accept the value supplied by Backlog. Defaults from Backlog when omitted.
+- `applicable_issue_types` (Set of Number) Set of integers. Numeric issue type IDs. Set to `[]` to request clearing the collection. Omit the attribute to accept the value supplied by Backlog. Defaults from Backlog when omitted.
 - `date_max` (String) Maximum date. Date fields only. Defaults from Backlog when omitted.
 - `date_min` (String) Minimum date. Date fields only. Defaults from Backlog when omitted.
 - `description` (String) Custom field description. Defaults from Backlog when omitted.
 - `initial_date` (String) Initial date. Date fields only. Defaults from Backlog when omitted.
-- `initial_shift` (Number) Initial shift. Date fields only. Defaults from Backlog when omitted.
+- `initial_shift` (Number) Integer. Initial shift. Date fields only. Defaults from Backlog when omitted.
 - `initial_value` (Number) Initial value. Number fields only. Defaults from Backlog when omitted.
-- `initial_value_type` (Number) Initial value type. Date fields only. Defaults from Backlog when omitted.
+- `initial_value_type` (Number) Integer. Initial value type. Date fields only. Defaults from Backlog when omitted.
 - `items` (List of String) Ordered item names. List fields only. Set to `[]` to request clearing the collection. Omit the attribute to accept the value supplied by Backlog. Defaults from Backlog when omitted.
 - `number_max` (Number) Maximum value. Number fields only. Defaults from Backlog when omitted.
 - `number_min` (Number) Minimum value. Number fields only. Defaults from Backlog when omitted.
@@ -49,7 +49,7 @@ resource "backlog_custom_field" "example" {
 
 ### Read-Only
 
-- `id` (Number) Numeric custom field ID.
+- `id` (Number) Integer. Numeric custom field ID.
 
 **Notes.** Backlog field types are text (1), sentence (2), number (3), date (4), single list (5), multiple list (6), checkbox (7), and radio (8). Changing type replaces the field. Number fields accept number_min, number_max, initial_value and unit. Date fields accept date_min, date_max, initial_value_type, initial_date and initial_shift. List fields accept ordered item names, allow_input and allow_add_item. applicable_issue_types holds numeric issue type IDs.
 

@@ -28,12 +28,12 @@ resource "backlog_project_user" "lead" {
 
 ### Required
 
-- `project_id` (Number) Numeric project ID.
-- `user_id` (Number) Numeric Backlog user ID.
+- `project_id` (Number) Integer. Numeric project ID.
+- `user_id` (Number) Integer. Numeric Backlog user ID.
 
 ### Read-Only
 
-- `id` (Number) Same value as `user_id`.
+- `id` (Number) Integer. Same value as `user_id`.
 
 ## Import
 

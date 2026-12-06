@@ -23,12 +23,12 @@ resource "backlog_project_team" "engineering" {
 
 ### Required
 
-- `project_id` (Number) Numeric project ID.
-- `team_id` (Number) Numeric ID of the existing team.
+- `project_id` (Number) Integer. Numeric project ID.
+- `team_id` (Number) Integer. Numeric ID of the existing team.
 
 ### Read-Only
 
-- `id` (Number) Same value as `team_id`.
+- `id` (Number) Integer. Same value as `team_id`.
 
 ## Import
 

@@ -35,8 +35,8 @@ func newStatusResource() resource.Resource {
 				"#ea2c00", "#e87758", "#e07b9a", "#868cb7", "#3b9dbd",
 				"#4caf93", "#b0be3c", "#eda62a", "#f42858", "#393939",
 			)}},
-			"display_order":        schema.Int64Attribute{Computed: true, MarkdownDescription: "Position assigned by Backlog."},
-			"substitute_status_id": schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, Description: "ID of another status in this project that receives issues on deletion."},
+			"display_order":        schema.Int64Attribute{Computed: true, MarkdownDescription: "Integer. Position assigned by Backlog."},
+			"substitute_status_id": schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, Description: "Integer. ID of another status in this project that receives issues on deletion."},
 		},
 	}
 }

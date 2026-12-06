@@ -1,6 +1,5 @@
 ---
 page_title: "Provider: Backlog"
-subcategory: ""
 description: |-
   Use the Backlog provider to manage project settings in Nulab Backlog.
 ---

@@ -27,13 +27,13 @@ resource "backlog_project_status" "review" {
 
 - `color` (String) Use a value from the status palette below. Status colors are `#ea2c00`, `#e87758`, `#e07b9a`, `#868cb7`, `#3b9dbd`, `#4caf93`, `#b0be3c`, `#eda62a`, `#f42858` and `#393939`.
 - `name` (String) Status label.
-- `project_id` (Number) Numeric project ID.
-- `substitute_status_id` (Number) ID of another status in this project that receives issues on deletion.
+- `project_id` (Number) Integer. Numeric project ID.
+- `substitute_status_id` (Number) Integer. ID of another status in this project that receives issues on deletion.
 
 ### Read-Only
 
-- `display_order` (Number) Position assigned by Backlog.
-- `id` (Number) Custom status ID.
+- `display_order` (Number) Integer. Position assigned by Backlog.
+- `id` (Number) Integer. Custom status ID.
 
 **Status colors.** Status colors are `#ea2c00`, `#e87758`, `#e07b9a`, `#868cb7`, `#3b9dbd`, `#4caf93`, `#b0be3c`, `#eda62a`, `#f42858` and `#393939`.
 

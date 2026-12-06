@@ -50,7 +50,7 @@ func (r *childResource) Metadata(_ context.Context, req resource.MetadataRequest
 func (r *childResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	attrs := map[string]schema.Attribute{
 		"project_id": immutableID("Numeric project ID."),
-		"id":         schema.Int64Attribute{Computed: true, PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()}, MarkdownDescription: r.idDescription},
+		"id":         schema.Int64Attribute{Computed: true, PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()}, MarkdownDescription: "Integer. " + r.idDescription},
 	}
 	for k, v := range r.attributes {
 		attrs[k] = v
@@ -58,7 +58,7 @@ func (r *childResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 	resp.Schema = schema.Schema{MarkdownDescription: r.description, Attributes: attrs}
 }
 func immutableID(description string) schema.Int64Attribute {
-	return schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, PlanModifiers: []planmodifier.Int64{int64planmodifier.RequiresReplace()}, MarkdownDescription: description}
+	return schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, PlanModifiers: []planmodifier.Int64{int64planmodifier.RequiresReplace()}, MarkdownDescription: "Integer. " + description}
 }
 
 func fieldTypeID() schema.Int64Attribute {

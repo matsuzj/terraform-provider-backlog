@@ -49,7 +49,7 @@ func newWebhookResource() resource.Resource {
 					setvalidator.ValueStringsAre(stringvalidator.OneOf(slices.Sorted(maps.Keys(activityTypeIDs))...)),
 				},
 			},
-			"activity_type_ids": schema.SetAttribute{Optional: true, Computed: true, ElementType: types.Int64Type, MarkdownDescription: "Numeric activity type IDs. Set `activity_type_ids` to `[]` to request clearing the collection. Omit the attribute to accept the value supplied by Backlog. Defaults from Backlog when omitted."},
+			"activity_type_ids": schema.SetAttribute{Optional: true, Computed: true, ElementType: types.Int64Type, MarkdownDescription: "Set of integers. Numeric activity type IDs. Set `activity_type_ids` to `[]` to request clearing the collection. Omit the attribute to accept the value supplied by Backlog. Defaults from Backlog when omitted."},
 		},
 	}
 }

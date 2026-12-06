@@ -29,7 +29,7 @@ func (r *statusOrderResource) Metadata(_ context.Context, req resource.MetadataR
 func (r *statusOrderResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{MarkdownDescription: "Sets the display order of all issue statuses in one project. Define one order resource per project. Updating the order requires a space administrator. [Backlog API](https://developer.nulab.com/ja/docs/backlog/api/2/update-order-of-status/)", Attributes: map[string]schema.Attribute{
 		"project_id": immutableID("Numeric project ID."),
-		"status_ids": schema.ListAttribute{Required: true, ElementType: types.Int64Type, Description: "Every built-in and custom status ID, exactly once, in the desired order.", Validators: []validator.List{listvalidator.SizeAtLeast(4), listvalidator.UniqueValues(), listvalidator.ValueInt64sAre(int64validator.AtLeast(1))}},
+		"status_ids": schema.ListAttribute{Required: true, ElementType: types.Int64Type, Description: "List of integers. Every built-in and custom status ID, exactly once, in the desired order.", Validators: []validator.List{listvalidator.SizeAtLeast(4), listvalidator.UniqueValues(), listvalidator.ValueInt64sAre(int64validator.AtLeast(1))}},
 	}}
 }
 

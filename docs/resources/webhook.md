@@ -33,18 +33,18 @@ variable "webhook_url" {
 
 - `hook_url` (String, Sensitive) Webhook URL. hook_url is sensitive and is stored in Terraform state. Protect the state backend.
 - `name` (String) Webhook name.
-- `project_id` (Number) Numeric project ID.
+- `project_id` (Number) Integer. Numeric project ID.
 
 ### Optional
 
-- `activity_type_ids` (Set of Number) Numeric activity type IDs. Set `activity_type_ids` to `[]` to request clearing the collection. Omit the attribute to accept the value supplied by Backlog. Defaults from Backlog when omitted.
+- `activity_type_ids` (Set of Number) Set of integers. Numeric activity type IDs. Set `activity_type_ids` to `[]` to request clearing the collection. Omit the attribute to accept the value supplied by Backlog. Defaults from Backlog when omitted.
 - `activity_types` (Set of String) Event names from the table below (Named events), for example `["git_push", "pull_request_created"]`. Set `activity_types` to `[]` to request clearing the selection. Refresh and import return both representations when all IDs have known names. For an unrecognized ID, the full numeric set remains available and the names attribute is null.
 - `all_event` (Boolean) Use `all_event` for every event. For selected events, configure either `activity_types` or `activity_type_ids`. Defaults from Backlog when omitted.
 - `description` (String) Webhook description. Defaults from Backlog when omitted.
 
 ### Read-Only
 
-- `id` (Number) Numeric webhook ID.
+- `id` (Number) Integer. Numeric webhook ID.
 
 **Notes.** hook_url is sensitive and is stored in Terraform state. Protect the state backend. Use `all_event` for every event. For selected events, configure either `activity_types` or `activity_type_ids`.
 

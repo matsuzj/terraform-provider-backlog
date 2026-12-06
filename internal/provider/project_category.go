@@ -26,7 +26,7 @@ func newCategoryResource() resource.Resource {
 		model:         func() childModel { return &categoryModel{} },
 		attributes: map[string]schema.Attribute{
 			"name":          schema.StringAttribute{Required: true, MarkdownDescription: "Category name."},
-			"display_order": schema.Int64Attribute{Computed: true, MarkdownDescription: "Display order assigned by Backlog."},
+			"display_order": schema.Int64Attribute{Computed: true, MarkdownDescription: "Integer. Display order assigned by Backlog."},
 		},
 	}
 }
