@@ -539,7 +539,10 @@ resource "backlog_webhook" "test" {
   project_id = backlog_project.test.id
   name       = "tfacc-webhook"
   hook_url   = "https://example.com/tfacc-webhook"
-  all_event  = true
+  # Subscribe only to issue_created (ID 1). The test never creates an issue,
+  # so later steps (such as the version update) send nothing to example.com.
+  all_event         = false
+  activity_type_ids = [1]
 }
 
 data "backlog_project_categories" "test" {
@@ -596,6 +599,9 @@ func TestAccProjectChildren_basic(t *testing.T) {
 					resource.TestCheckResourceAttr("backlog_issue_type.test", "name", "tfacc-issue-type"),
 					resource.TestCheckResourceAttr("backlog_custom_field.test", "type_id", "1"),
 					resource.TestCheckResourceAttr("backlog_webhook.test", "name", "tfacc-webhook"),
+					resource.TestCheckResourceAttr("backlog_webhook.test", "all_event", "false"),
+					resource.TestCheckResourceAttr("backlog_webhook.test", "activity_type_ids.#", "1"),
+					resource.TestCheckTypeSetElemAttr("backlog_webhook.test", "activity_type_ids.*", "1"),
 					resource.TestCheckTypeSetElemNestedAttrs("data.backlog_project_categories.test", "items.*", map[string]string{"name": "tfacc-category"}),
 					resource.TestCheckTypeSetElemNestedAttrs("data.backlog_project_versions.test", "items.*", map[string]string{"name": "tfacc-version"}),
 					resource.TestCheckTypeSetElemNestedAttrs("data.backlog_project_statuses.test", "items.*", map[string]string{"name": "tfacc-status"}),

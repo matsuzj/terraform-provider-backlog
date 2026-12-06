@@ -157,7 +157,7 @@ curl -sS -X DELETE -H "Backlog-API-Key: $BACKLOG_ACC_API_KEY" "$BACKLOG_ACC_BASE
 
 - whether `/api/v2/users` caps the number of users returned and whether it supports paging;
 - how `/api/v2/teams` handles `count` and `offset`;
-- whether a project administrator's API key can call both endpoints;
+- whether a project administrator's API key can call both endpoints; for this check, use a project administrator's API key instead of the space administrator's key in `BACKLOG_ACC_API_KEY`, keeping the same `Backlog-API-Key` header form as in the example below and replacing only the key;
 - whether the results differ from the current implementation or documentation; if they do, open a separate issue.
 
 Send the API key in the `Backlog-API-Key` header, never in the URL, for example:
