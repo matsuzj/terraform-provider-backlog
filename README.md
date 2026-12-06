@@ -130,9 +130,10 @@ Real-space verification remains necessary for server defaults, account-plan feat
 
 ### Each release
 
-1. Push the release commit to `main`.
-2. Confirm that the test workflow passes on that commit. See [Testing](#testing).
-3. Push a semantic version tag such as `v0.1.0`. The tag must match `v[0-9]*`, the tag pattern that triggers the release workflow. The [release workflow](.github/workflows/release.yml) runs GoReleaser to publish the provider ZIPs, Protocol v6 manifest, checksums, and detached GPG signature on GitHub Releases.
+1. Before pushing the tag, date the release's section in [CHANGELOG.md](CHANGELOG.md) (for example, change `Unreleased` in its heading to `YYYY-MM-DD`), move the entries under the Unreleased section into it, and include this change in the release commit. GoReleaser does not write the release notes because the changelog is disabled in `.goreleaser.yml`, so after GoReleaser creates the GitHub Release, use that CHANGELOG.md section as the Release body.
+2. Push the release commit to `main`.
+3. Confirm that the test workflow passes on that commit. See [Testing](#testing).
+4. Push a semantic version tag such as `v0.1.0`. The tag must match `v[0-9]*`, the tag pattern that triggers the release workflow. The [release workflow](.github/workflows/release.yml) runs GoReleaser to publish the provider ZIPs, Protocol v6 manifest, checksums, and detached GPG signature on GitHub Releases.
 
 [HashiCorp's provider publication guide](https://developer.hashicorp.com/terraform/registry/providers/publishing) covers signing key setup and troubleshooting.
 
