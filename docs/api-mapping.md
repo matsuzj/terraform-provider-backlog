@@ -8,6 +8,8 @@
 | Project delete | `DELETE /api/v2/projects/:projectIdOrKey` | path | Administrator |
 | Project data source | `GET /api/v2/projects/:projectIdOrKey` | path | Select by ID or key |
 | Projects list | `GET /api/v2/projects` | query | Optional `archived` and `all` filters |
+| `backlog_users` data source | `GET /api/v2/users` | none | Administrator or project administrator; no paging; keeps `id`, `userId`, `name` |
+| `backlog_teams` data source | `GET /api/v2/teams` | query | Administrator or project administrator; `count=100` and `offset` until a page has fewer than 100 teams; keeps `id`, `name` |
 
 ## Attribute mapping
 
@@ -61,7 +63,6 @@ See the [project management guide](project-management.md) for lookup data source
 ## Not implemented
 
 - OAuth 2.0
-- Space and user data sources
 - Live acceptance tests
 
 ## Outside the provider's scope
@@ -72,3 +73,4 @@ See the [project management guide](project-management.md) for lookup data source
 - Project recent updates (`GET /api/v2/projects/:projectIdOrKey/activities`, all roles): an activity report, not a project setting
 - Wiki content and repository contents: project content, not project settings; the provider manages only the feature switches such as `use_wiki` and `use_git`, and repository lookups are covered by the Git data sources
 - Individual select-list custom field items: declared through `items` on `backlog_custom_field`, so there is no separate resource
+- Space information (`GET /api/v2/space`, all roles): returns only the space's own settings such as `spaceKey`, `name`, `lang`, `timezone`, and `textFormattingRule`, which no resource in this provider takes as input; the space URL is set with the provider's `base_url`
