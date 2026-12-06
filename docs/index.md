@@ -36,4 +36,3 @@ Set `BACKLOG_BASE_URL` and `BACKLOG_API_KEY` in the environment before running T
 
 - `api_key` (String, Sensitive) The Backlog API key. When omitted, the provider reads `BACKLOG_API_KEY`. The provider sends it in the `Backlog-API-Key` request header.
 - `base_url` (String) The final HTTPS URL of the Backlog space, such as `https://example.backlog.com`. When omitted, the provider reads `BACKLOG_BASE_URL`. The provider stops at redirects.
-<!-- docs check verification: manual edit -->
