@@ -104,7 +104,9 @@ See [Backlog API mapping](docs/api-mapping.md), [resource documentation](docs/re
 
 `go test ./...` runs without a Backlog account. It uses `httptest.Server` for the HTTP client and Terraform Plugin Testing for real Terraform plan/apply/refresh/import lifecycles against a mock API.
 
-The [test workflow](.github/workflows/test.yml) runs `go mod tidy -diff`, `go build ./...`, `go vet ./...`, and `go test ./...` on every push to `main` and on pull requests.
+The [test workflow](.github/workflows/test.yml) runs on every push to `main` and on pull requests. The required `test (pinned)` job runs `go mod tidy -diff`, `go build ./...`, `go vet ./...`, and `go test ./...` with a pinned Terraform CLI version. The `test (latest)` job runs `go test ./...` with the latest Terraform CLI and is allowed to fail.
+
+The pinned Terraform CLI version is not updated automatically. If `test (latest)` fails, investigate the cause and either fix the provider or record in an issue why the pinned version stays. When a new minor version is released and `test (latest)` passes, open a pull request by hand that bumps the pinned version. That pull request changes only the value in `test.yml` and includes no other changes.
 
 The test suite covers authentication headers, form encoding, create/read/update/delete, mutable project keys, import, data-source lookup, error classification, 404 state removal, safe retry behavior, environment fallback, and credential redaction from errors.
 
