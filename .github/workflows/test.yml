@@ -44,6 +44,10 @@ jobs:
       - name: Show Terraform CLI version
         run: terraform version
 
+      - name: Intentionally fail the latest job (throwaway check)
+        if: ${{ matrix.experimental }}
+        run: exit 1
+
       - name: Check go.mod and go.sum are tidy
         if: ${{ !matrix.experimental }}
         run: go mod tidy -diff
