@@ -140,7 +140,7 @@ TF_ACC=1 go test ./internal/provider/... -run '^TestAcc' -count=1 -v -timeout 60
 
 `-count=1` disables the test result cache, so that a rerun with the same arguments cannot report a cached pass without checking Backlog.
 
-Do not set `TF_ACC_PERSIST_WORKING_DIR` or `TF_ACC_LOG_PATH`, or enable trace logging with `TF_LOG=trace` for these tests, because the API key could be left in plain text in the generated Terraform configuration or in the logs (`TF_ACC_LOG_PATH` turns on trace logging by default).
+Before running these tests, unset every environment variable whose name starts with `TF_LOG` or `TF_ACC_LOG` (this does not include `TF_ACC` itself), such as `TF_LOG`, `TF_LOG_PATH`, `TF_LOG_PATH_MASK`, `TF_LOG_SDK_PROTO_DATA_DIR` and `TF_ACC_LOG_PATH`. `TF_LOG_PATH_MASK` and `TF_ACC_LOG_PATH` turn on trace logging by default, and `TF_LOG_SDK_PROTO_DATA_DIR` writes the raw provider configuration, including the API key, to disk even when `TF_LOG` is not set, so the administrator's API key could be left in plain text in logs or files. Also do not set `TF_ACC_PERSIST_WORKING_DIR`, because it keeps the generated Terraform configuration, which contains the API key.
 
 Creating and deleting projects requires the API key of a space administrator.
 
