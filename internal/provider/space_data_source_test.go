@@ -88,8 +88,17 @@ func teamPage(from, to int) []map[string]any {
 }
 
 func TestTeamsDataSourceExactlyOneFullPage(t *testing.T) {
+	var mu sync.Mutex
+	offsets := map[string]bool{}
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		offset, _ := strconv.Atoi(r.URL.Query().Get("offset"))
+		mu.Lock()
+		defer mu.Unlock()
+		query := r.URL.Query()
+		if query.Get("count") != "100" {
+			t.Errorf("unexpected request %s %s", r.Method, r.URL)
+		}
+		offset, _ := strconv.Atoi(query.Get("offset"))
+		offsets[query.Get("offset")] = true
 		json.NewEncoder(w).Encode(teamPage(offset, min(offset+100, 100)))
 	}))
 	defer server.Close()
@@ -101,6 +110,9 @@ func TestTeamsDataSourceExactlyOneFullPage(t *testing.T) {
 				resource.TestCheckResourceAttr(address, "items.99.id", "100"),
 			)},
 	}})
+	if !offsets["0"] || !offsets["100"] || len(offsets) != 2 {
+		t.Errorf("requested offsets %v, want 0 and 100", offsets)
+	}
 }
 
 func TestTeamsDataSourceOffsetIgnored(t *testing.T) {
