@@ -18,20 +18,22 @@ type memberModel struct {
 }
 
 func newMemberResource() resource.Resource {
-	return projectUserRole("project_user", client.Members)
+	return projectUserRole("project_user", "Direct project membership belongs to the project identified by `project_id`. Changing the project replaces the resource. A space or project administrator can add a direct member. [Backlog API](https://developer.nulab.com/ja/docs/backlog/api/2/add-project-user/)", client.Members)
 }
 
 func newAdministratorResource() resource.Resource {
-	return projectUserRole("project_administrator", client.Administrators)
+	return projectUserRole("project_administrator", "Grants project administrator privileges to an existing project member. The API lists space administrator access for granting this role. [Backlog API](https://developer.nulab.com/ja/docs/backlog/api/2/add-project-administrator/)", client.Administrators)
 }
 
-func projectUserRole(name string, collection client.ProjectCollection) resource.Resource {
+func projectUserRole(name, description string, collection client.ProjectCollection) resource.Resource {
 	return &childResource{
-		name:       name,
-		collection: collection,
-		model:      func() childModel { return &memberModel{} },
+		name:          name,
+		description:   description,
+		idDescription: "Same value as `user_id`.",
+		collection:    collection,
+		model:         func() childModel { return &memberModel{} },
 		attributes: map[string]schema.Attribute{
-			"user_id": immutableID(),
+			"user_id": immutableID("Numeric Backlog user ID."),
 		},
 	}
 }

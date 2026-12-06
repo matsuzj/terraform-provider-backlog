@@ -19,12 +19,14 @@ type categoryModel struct {
 
 func newCategoryResource() resource.Resource {
 	return &childResource{
-		name:       "project_category",
-		collection: client.Categories,
-		model:      func() childModel { return &categoryModel{} },
+		name:          "project_category",
+		description:   "A project category belongs to the project identified by `project_id`. Changing the project replaces the resource. The Add API lists all roles for this operation. [Backlog API](https://developer.nulab.com/ja/docs/backlog/api/2/add-category/)",
+		idDescription: "Numeric category ID.",
+		collection:    client.Categories,
+		model:         func() childModel { return &categoryModel{} },
 		attributes: map[string]schema.Attribute{
-			"name":          schema.StringAttribute{Required: true},
-			"display_order": schema.Int64Attribute{Computed: true},
+			"name":          schema.StringAttribute{Required: true, MarkdownDescription: "Category name."},
+			"display_order": schema.Int64Attribute{Computed: true, MarkdownDescription: "Display order assigned by Backlog."},
 		},
 	}
 }

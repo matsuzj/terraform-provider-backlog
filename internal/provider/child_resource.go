@@ -35,11 +35,13 @@ type childModel interface {
 }
 
 type childResource struct {
-	name       string
-	collection client.ProjectCollection
-	attributes map[string]schema.Attribute
-	model      func() childModel
-	client     *client.Client
+	name          string
+	description   string
+	idDescription string
+	collection    client.ProjectCollection
+	attributes    map[string]schema.Attribute
+	model         func() childModel
+	client        *client.Client
 }
 
 func (r *childResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -47,20 +49,20 @@ func (r *childResource) Metadata(_ context.Context, req resource.MetadataRequest
 }
 func (r *childResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	attrs := map[string]schema.Attribute{
-		"project_id": immutableID(),
-		"id":         schema.Int64Attribute{Computed: true, PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()}},
+		"project_id": immutableID("Numeric project ID."),
+		"id":         schema.Int64Attribute{Computed: true, PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()}, MarkdownDescription: r.idDescription},
 	}
 	for k, v := range r.attributes {
 		attrs[k] = v
 	}
-	resp.Schema = schema.Schema{Attributes: attrs}
+	resp.Schema = schema.Schema{MarkdownDescription: r.description, Attributes: attrs}
 }
-func immutableID() schema.Int64Attribute {
-	return schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, PlanModifiers: []planmodifier.Int64{int64planmodifier.RequiresReplace()}}
+func immutableID(description string) schema.Int64Attribute {
+	return schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, PlanModifiers: []planmodifier.Int64{int64planmodifier.RequiresReplace()}, MarkdownDescription: description}
 }
 
 func fieldTypeID() schema.Int64Attribute {
-	a := immutableID()
+	a := immutableID("Field type. Backlog field types are text (1), sentence (2), number (3), date (4), single list (5), multiple list (6), checkbox (7), and radio (8). Changing type replaces the field.")
 	a.Validators = []validator.Int64{int64validator.Between(1, 8)}
 	return a
 }

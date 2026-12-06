@@ -20,8 +20,10 @@ type teamModel struct {
 func newTeamResource() resource.Resource {
 	return &childResource{
 		name: "project_team", collection: client.Teams,
-		model:      func() childModel { return &teamModel{} },
-		attributes: map[string]schema.Attribute{"team_id": immutableID()},
+		description:   "Adds an existing Backlog team to a project. A space or project administrator can add the team. [Backlog API](https://developer.nulab.com/ja/docs/backlog/api/2/add-project-team/)",
+		idDescription: "Same value as `team_id`.",
+		model:         func() childModel { return &teamModel{} },
+		attributes:    map[string]schema.Attribute{"team_id": immutableID("Numeric ID of the existing team.")},
 	}
 }
 

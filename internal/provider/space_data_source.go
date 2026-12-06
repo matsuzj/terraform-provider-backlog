@@ -31,15 +31,25 @@ func (d *spaceDataSource) Metadata(_ context.Context, req datasource.MetadataReq
 }
 
 func (d *spaceDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
+	description := "Lists the users in the Backlog space, not only the members of one project. Use it to find the numeric ID to pass to `backlog_project_user` or `backlog_project_administrator`. To list only the direct members of one project, use `backlog_project_users`. The API key must belong to a space administrator or a project administrator. Otherwise Backlog returns HTTP 403 and the read fails with a permission error."
+	itemsDescription := "Users in the space. Each entry contains the following attributes."
+	idDescription := "Numeric Backlog user ID. Use this value for `user_id` on project membership resources."
+	nameDescription := "Display name."
+	if d.teams {
+		description = "Lists the teams in the Backlog space, not only the teams assigned to one project. Use it to find the team ID to pass to `backlog_project_team`. To list only the teams assigned to one project, use `backlog_project_teams`. The API key must belong to a space administrator or a project administrator. Otherwise Backlog returns HTTP 403 and the read fails with a permission error."
+		itemsDescription = "Teams in the space. The provider reads 100 teams per request until a page has fewer than 100 teams. Each entry contains the following attributes."
+		idDescription = "Numeric Backlog team ID. Use this value for `team_id` on `backlog_project_team`."
+		nameDescription = "Team name."
+	}
 	fields := map[string]schema.Attribute{
-		"id":   schema.Int64Attribute{Computed: true},
-		"name": schema.StringAttribute{Computed: true},
+		"id":   schema.Int64Attribute{Computed: true, MarkdownDescription: idDescription},
+		"name": schema.StringAttribute{Computed: true, MarkdownDescription: nameDescription},
 	}
 	if !d.teams {
 		fields["user_id"] = schema.StringAttribute{Computed: true, Description: "Login user ID (Backlog userId)."}
 	}
-	resp.Schema = schema.Schema{Attributes: map[string]schema.Attribute{
-		"items": schema.ListNestedAttribute{Computed: true, NestedObject: schema.NestedAttributeObject{Attributes: fields}},
+	resp.Schema = schema.Schema{MarkdownDescription: description, Attributes: map[string]schema.Attribute{
+		"items": schema.ListNestedAttribute{Computed: true, MarkdownDescription: itemsDescription, NestedObject: schema.NestedAttributeObject{Attributes: fields}},
 	}}
 }
 
