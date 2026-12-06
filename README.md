@@ -93,7 +93,7 @@ Then run Terraform with `TF_CLI_CONFIG_FILE` pointing to that file. Development 
 go generate ./...
 ```
 
-This runs tfplugindocs through `tools/generate.go` and rebuilds `docs/` from `templates/`, `examples/` and the schema descriptions. tfplugindocs uses the `terraform` found on `PATH`. If `terraform` is not on `PATH`, tfplugindocs downloads the latest Terraform release instead, so install Terraform first; this repository does not pass `--tf-version`. Do not edit `docs/` by hand; change `templates/` or the schema descriptions instead.
+This runs tfplugindocs through `tools/generate.go` and rebuilds `docs/` from `templates/`, `examples/` and the schema descriptions. tfplugindocs uses the `terraform` found on `PATH`. If `terraform` is not on `PATH`, tfplugindocs downloads the latest Terraform release instead, so install Terraform first; this repository does not pass `--tf-version`. Do not edit `docs/` by hand; change `templates/` or the schema descriptions instead. The pinned CI job runs `go generate ./...` and fails if `docs/` differs from the committed files or contains untracked files.
 
 ## Design decisions and constraints
 
@@ -112,7 +112,7 @@ See [Backlog API mapping](docs/guides/api-mapping.md), [resource documentation](
 
 `go test ./...` runs without a Backlog account. It uses `httptest.Server` for the HTTP client and Terraform Plugin Testing for real Terraform plan/apply/refresh/import lifecycles against a mock API.
 
-The [test workflow](.github/workflows/test.yml) runs on every push to `main` and on pull requests. The `test (pinned)` job runs `go mod tidy -diff`, `go build ./...`, `go vet ./...`, and `go test ./...` with a pinned Terraform CLI version; if it fails, the whole workflow fails. The `test (latest)` job runs `go test ./...` with the latest Terraform CLI and is allowed to fail. It skips `go mod tidy -diff`, `go build ./...`, and `go vet ./...` because they do not depend on the Terraform CLI version and already run in the `test (pinned)` job; the `test (latest)` job runs the same `go test ./...` only to check compatibility with the latest CLI.
+The [test workflow](.github/workflows/test.yml) runs on every push to `main` and on pull requests. The `test (pinned)` job runs `go mod tidy -diff`, `go build ./...`, `go vet ./...`, `go generate ./...` followed by a check that `docs/` has no differences and no untracked files, and `go test ./...` with a pinned Terraform CLI version; if it fails, the whole workflow fails. The `test (latest)` job runs `go test ./...` with the latest Terraform CLI and is allowed to fail. It skips `go mod tidy -diff`, `go build ./...`, and `go vet ./...` because they do not depend on the Terraform CLI version and already run in the `test (pinned)` job, and it skips the docs generation and check, which run only with the pinned CLI; the `test (latest)` job runs the same `go test ./...` only to check compatibility with the latest CLI.
 
 The pinned Terraform CLI version is not updated automatically. If `test (latest)` fails, investigate the cause and either fix the provider or record in an issue why the pinned version stays. When a new minor version is released and `test (latest)` passes, open a pull request by hand that bumps the pinned version. That pull request changes only the value in `test.yml` and includes no other changes.
 

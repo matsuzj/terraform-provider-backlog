@@ -56,5 +56,28 @@ jobs:
         if: ${{ !matrix.experimental }}
         run: go vet ./...
 
+      - name: Generate documentation
+        if: ${{ !matrix.experimental }}
+        run: go generate ./...
+
+      - name: Check docs are up to date
+        if: ${{ !matrix.experimental }}
+        shell: bash
+        run: |
+          failed=0
+          if ! git diff --exit-code -- docs/; then
+            failed=1
+          fi
+          untracked="$(git ls-files --others -- docs/)"
+          if [ -n "$untracked" ]; then
+            echo "Untracked files in docs/:"
+            echo "$untracked"
+            failed=1
+          fi
+          if [ "$failed" -ne 0 ]; then
+            echo "::error::docs/ is out of date. Run go generate ./... and commit the result."
+            exit 1
+          fi
+
       - name: Test
         run: go test ./...
