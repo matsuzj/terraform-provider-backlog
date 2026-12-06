@@ -67,11 +67,13 @@ func testAccPreCheck(t *testing.T) {
 	if _, _, err := testAccCredentials(); err != nil {
 		t.Fatal(err)
 	}
-	// During the final destroy the test framework applies an empty
-	// configuration, so the provider sees null credentials and falls back to
-	// BACKLOG_BASE_URL and BACKLOG_API_KEY. Clear them for the rest of the
-	// test so that Configure stops with an error instead of calling a
-	// production space. t.Setenv restores the values when the test ends.
+	// The final destroy runs against the configuration already in the working
+	// directory, which normally contains the BACKLOG_ACC_* credentials. As a
+	// safeguard in case a provider block lacks them, clear BACKLOG_BASE_URL and
+	// BACKLOG_API_KEY for the rest of the test. The provider treats an empty
+	// variable as unset, so Configure stops with an error before calling the
+	// API and never reaches a production space. t.Setenv restores the values
+	// when the test ends.
 	t.Setenv("BACKLOG_BASE_URL", "")
 	t.Setenv("BACKLOG_API_KEY", "")
 }
