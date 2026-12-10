@@ -10,6 +10,8 @@ Use the Backlog provider to manage project settings in [Nulab Backlog](https://b
 
 ## Example Usage
 
+This provider uses Terraform plugin protocol v6, which requires Terraform CLI 1.0 or later. For the Terraform versions tested in CI, see [Requirements](https://github.com/matsuzj/terraform-provider-backlog#requirements) in the README.
+
 ```hcl
 terraform {
   required_providers {
