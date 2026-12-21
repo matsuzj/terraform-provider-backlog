@@ -6,6 +6,7 @@ import (
 	"github.com/matsuzj/terraform-provider-backlog/internal/client"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -115,6 +116,44 @@ func TestUnitProjectResourceLifecycleAndImport(t *testing.T) {
 				ImportState:       true,
 				ImportStateId:     "123",
 				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestUnitProjectResourceCreateArchiveFailure(t *testing.T) {
+	fixture := newProjectAPIFixture()
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPatch && r.URL.Path == "/api/v2/projects/123" {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(`{"errors":[{"message":"Archive failed.","code":7}]}`))
+			return
+		}
+		fixture.handler(w, r)
+	}))
+	defer server.Close()
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testFactories(server.Client()),
+		Steps: []resource.TestStep{
+			{
+				Config: providerConfig(server.URL) + `
+resource "backlog_project" "test" {
+  project_key = "EXAMPLE"
+  name        = "Example Project"
+  archived    = true
+}
+`,
+				ExpectError: regexp.MustCompile(`(?s)ID[\s│]+123\..*?terraform[\s│]+untaint[\s│]+<resource[\s│]+address>[\s│]+and[\s│]+then[\s│]+terraform[\s│]+apply`),
+			},
+			{
+				RefreshState:       true,
+				ExpectNonEmptyPlan: true,
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("backlog_project.test", "id", "123"),
+					resource.TestCheckResourceAttr("backlog_project.test", "archived", "false"),
+				),
 			},
 		},
 	})

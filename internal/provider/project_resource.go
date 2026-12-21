@@ -99,11 +99,13 @@ func (r *projectResource) Create(ctx context.Context, req resource.CreateRequest
 	// value with a follow-up update.
 	if !plan.Archived.IsNull() && !plan.Archived.IsUnknown() && plan.Archived.ValueBool() && !project.Archived {
 		archived := true
-		project, err = r.client.UpdateProject(ctx, project.ID, client.ProjectInput{Archived: &archived})
+		updated, err := r.client.UpdateProject(ctx, project.ID, client.ProjectInput{Archived: &archived})
 		if err != nil {
-			resp.Diagnostics.AddError("Backlog project created but could not be archived", "The project exists with ID "+strconv.FormatInt(project.ID, 10)+". Import it before retrying. "+err.Error())
+			resp.Diagnostics.Append(resp.State.Set(ctx, flattenProject(project))...)
+			resp.Diagnostics.AddError("Backlog project created but could not be archived", "The project exists with ID "+strconv.FormatInt(project.ID, 10)+". Terraform may mark it as tainted. To retry archiving without deleting and recreating the project, run terraform untaint <resource address> and then terraform apply. "+err.Error())
 			return
 		}
+		project = updated
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, flattenProject(project))...)
 }
