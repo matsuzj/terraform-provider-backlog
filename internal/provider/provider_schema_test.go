@@ -21,8 +21,8 @@ func TestProviderSchemaDescriptions(t *testing.T) {
 	if got := len(resp.ResourceSchemas); got != 11 {
 		t.Errorf("expected 11 resources, got %d", got)
 	}
-	if got := len(resp.DataSourceSchemas); got != 15 {
-		t.Errorf("expected 15 data sources, got %d", got)
+	if got := len(resp.DataSourceSchemas); got != 17 {
+		t.Errorf("expected 17 data sources, got %d", got)
 	}
 
 	var missing []string

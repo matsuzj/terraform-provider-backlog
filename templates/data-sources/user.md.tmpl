@@ -1,0 +1,39 @@
+---
+page_title: "backlog_user Data Source - backlog"
+subcategory: ""
+description: |-
+  Looks up one user in the Backlog space.
+---
+
+# backlog_user (Data Source)
+
+Looks up one user in the Backlog space. Specify exactly one of `id` (numeric ID) or `user_id` (login ID). To list all users in the space, use [`backlog_users`](users.md).
+
+The API key must belong to a space administrator or a project administrator. Otherwise Backlog returns HTTP 403 and the read fails with a permission error.
+
+## Example Usage
+
+{{ tffile .ExampleFile }}
+
+```hcl
+data "backlog_user" "by_id" {
+  id = 12345
+}
+```
+
+**Add a user to a project.** Pass the numeric `id` from the first example to [`backlog_project_user`](../resources/project_user.md).
+
+```hcl
+resource "backlog_project_user" "example" {
+  project_id = 7
+  user_id    = data.backlog_user.example.id
+}
+```
+
+{{ .SchemaMarkdown | trimspace }}
+
+The provider filters the user list by `id` or `user_id`. The match on `user_id` is exact and case-sensitive. The read fails with an error if no user matches or if more than one user matches.
+
+**Personal data.** Only `id`, `user_id` and `name` are stored in Terraform state. Email addresses (`mailAddress`), Nulab account details, role type, language and last login time are not stored.
+
+[Backlog user list API](https://developer.nulab.com/ja/docs/backlog/api/2/get-user-list/)

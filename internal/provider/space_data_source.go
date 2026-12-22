@@ -87,12 +87,16 @@ func (d *spaceDataSource) Read(ctx context.Context, _ datasource.ReadRequest, re
 		items = list
 	}
 	if err != nil {
-		detail := err.Error()
-		if errors.Is(err, client.ErrForbidden) {
-			detail += "\n\nListing " + d.kind() + " requires a Backlog space administrator or project administrator API key."
-		}
-		resp.Diagnostics.AddError("Could not list "+d.kind(), detail)
+		resp.Diagnostics.AddError("Could not list "+d.kind(), spaceListErrorDetail(d.kind(), err))
 		return
 	}
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("items"), items)...)
+}
+
+func spaceListErrorDetail(kind string, err error) string {
+	detail := err.Error()
+	if errors.Is(err, client.ErrForbidden) {
+		detail += "\n\nListing " + kind + " requires a Backlog space administrator or project administrator API key."
+	}
+	return detail
 }

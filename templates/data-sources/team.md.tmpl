@@ -1,0 +1,39 @@
+---
+page_title: "backlog_team Data Source - backlog"
+subcategory: ""
+description: |-
+  Looks up one team in the Backlog space.
+---
+
+# backlog_team (Data Source)
+
+Looks up one team in the Backlog space. Specify exactly one of `id` (numeric ID) or `name` (team name). To list all teams in the space, use [`backlog_teams`](teams.md).
+
+The API key must belong to a space administrator or a project administrator. Otherwise Backlog returns HTTP 403 and the read fails with a permission error.
+
+## Example Usage
+
+{{ tffile .ExampleFile }}
+
+```hcl
+data "backlog_team" "by_id" {
+  id = 12345
+}
+```
+
+**Add a team to a project.** Pass the numeric `id` from the first example to [`backlog_project_team`](../resources/project_team.md).
+
+```hcl
+resource "backlog_project_team" "example" {
+  project_id = 7
+  team_id    = data.backlog_team.example.id
+}
+```
+
+{{ .SchemaMarkdown | trimspace }}
+
+The provider filters the team list by `id` or `name`. The match on `name` is exact and case-sensitive. The read fails with an error if no team matches or if more than one team matches.
+
+**Personal data.** Only `id` and `name` are stored in Terraform state. Team members (`members`), which include users' email addresses, are not stored.
+
+[Backlog team list API](https://developer.nulab.com/ja/docs/backlog/api/2/get-list-of-teams/)
