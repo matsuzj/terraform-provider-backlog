@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
+### Added
+
+- Data sources:
+  - `backlog_user`: looks up a single Backlog user by exactly one of `id` or `user_id`. Only `id`, `user_id`, and `name` are stored in state.
+  - `backlog_team`: looks up a single Backlog team by exactly one of `id` or `name`. Only `id` and `name` are stored in state.
+
 ## [0.1.1] - 2026-12-22
 
 ### Fixed
