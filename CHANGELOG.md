@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-22
+
+### Fixed
+
+- `backlog_project` no longer panics on a nil pointer dereference if the archive update fails after project creation with `archived = true`. The provider saves the created project in Terraform state and instructs users to run `terraform untaint` followed by `terraform apply` to retry archiving.
+
+### Changed
+
+- Provider documentation now explains before the code example in `Example Usage` that the provider uses Terraform plugin protocol v6 and requires Terraform CLI 1.0 or later.
+- The `api-mapping` guide no longer lists `Live acceptance tests` under `Not implemented`.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added
