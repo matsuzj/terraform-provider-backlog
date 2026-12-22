@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-22
+
+### Added
+
+- A migration guide for existing Backlog projects (`docs/guides/importing-existing-project.md`) covers ID lookup with the `backlog_project`, `backlog_user`, and `backlog_team` data sources, import ID formats for all 11 resources, `import` blocks, and configuration generation with `terraform plan -generate-config-out` (#45).
+- Example templates in `examples/complete` and `examples/import-existing-project` are validated in CI by `tools/validate-examples.sh` (#45).
+
 ## [0.2.0] - 2026-12-22
 
 ### Added
