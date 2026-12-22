@@ -6,6 +6,8 @@ page_title: "Project management"
 
 The project resource manages project identity, feature switches, formatting and archiving. Project-scoped resources manage direct membership, administrator grants, team assignments, issue types and templates, custom statuses and their order, categories, versions, custom fields and webhooks. The [API mapping](api-mapping.md) lists the operations for each resource.
 
+See the [complete project example](../../examples/complete/) for a new project. For an existing project, follow the [import guide](importing-existing-project.md) and [import example](../../examples/import-existing-project/).
+
 ## Give a member administrator privileges
 
 The following configuration adds user 42 to project 7 and grants that user the project administrator role. The references tell Terraform to create the membership before the grant and revoke the grant first when destroying both. If the direct membership or grant already exists, import the corresponding resource before applying.
