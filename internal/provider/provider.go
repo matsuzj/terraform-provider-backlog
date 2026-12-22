@@ -109,6 +109,7 @@ func (p *backlogProvider) DataSources(_ context.Context) []func() datasource.Dat
 	return []func() datasource.DataSource{
 		NewProjectDataSource, newProjectsDataSource, newGitRepositoryDataSource, newGitRepositoriesDataSource,
 		newUsersDataSource, newTeamsDataSource,
+		newUserDataSource, newTeamDataSource,
 		collectionDataSource("administrators", "Lists users with administrator privileges in the project. Each ID is a Backlog user ID.", client.Administrators),
 		collectionDataSource("teams", "Lists the teams assigned to the project.", client.Teams),
 		collectionDataSource("users", "Lists direct project members. Membership inherited through a team is excluded.", client.Members),
