@@ -67,7 +67,6 @@ See the [project management guide](project-management.md) for lookup data source
 ## Not implemented
 
 - OAuth 2.0
-- Live acceptance tests
 
 ## Outside the provider's scope
 
