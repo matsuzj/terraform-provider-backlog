@@ -21,6 +21,8 @@ The provider authenticates over HTTPS with the `Backlog-API-Key` header. Use the
 
 **Combine resources.** Follow the [project management guide](docs/guides/project-management.md) to grant a member administrator privileges or insert a review status into a workflow. Each resource page includes an import example. The [API mapping](docs/guides/api-mapping.md) lists the Backlog operations used by the provider.
 
+See the [complete project example](examples/complete/) for a new project. For an existing project, follow the [import guide](docs/guides/importing-existing-project.md) and [import example](examples/import-existing-project/).
+
 ## Requirements
 
 - Go 1.26.5 or later

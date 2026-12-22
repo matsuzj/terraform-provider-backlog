@@ -29,6 +29,7 @@ for d in examples/resources/*/ examples/data-sources/*/; do
   targets+=("${d%/}")
 done
 targets+=(examples/provider examples/integrations/slack examples/integrations/ci)
+targets+=(examples/complete examples/import-existing-project)
 
 total=${#targets[@]}
 if [ "$total" -eq 0 ]; then
@@ -37,16 +38,9 @@ if [ "$total" -eq 0 ]; then
 fi
 
 # needs_dependency <dir> <reference regex> <definition regex>
-# Succeeds if a .tf in <dir> matches <reference regex> but does not define it itself.
+# Succeeds if any .tf file references the dependency and none defines it.
 needs_dependency() {
-  local f
-  for f in "$1"/*.tf; do
-    [ -f "$f" ] || continue
-    if grep -qE "$2" "$f" && ! grep -qE "$3" "$f"; then
-      return 0
-    fi
-  done
-  return 1
+  grep -qE "$2" "$1"/*.tf && ! grep -qE "$3" "$1"/*.tf
 }
 
 passed=0
