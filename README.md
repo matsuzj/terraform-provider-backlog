@@ -118,6 +118,8 @@ The [test workflow](.github/workflows/test.yml) runs on every push to `main` and
 
 The pinned Terraform CLI version is not updated automatically. If `test (latest)` fails, investigate the cause and either fix the provider or record in an issue why the pinned version stays. When a new minor version is released and `test (latest)` passes, open a pull request by hand that bumps the pinned version. That pull request changes only the pinned version in `test.yml` and the matching Terraform version in Requirements, and includes no other changes.
 
+Renovate opens weekly pull requests for Go module and GitHub Actions updates. The Terraform CLI version pinned in the test workflow is excluded from Renovate and continues to be bumped only by that hand-made pull request.
+
 The test suite covers authentication headers, form encoding, create/read/update/delete, mutable project keys, import, data-source lookup, error classification, 404 state removal, safe retry behavior, environment fallback, and credential redaction from errors.
 
 Real-space verification remains necessary for server defaults, account-plan feature availability, roles, rate-limit timing, and propagation timing. Do not run destructive tests against a production space.
