@@ -1,0 +1,26 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "schedule:weekly"],
+  "timezone": "Asia/Tokyo",
+  "enabledManagers": ["gomod", "github-actions"],
+  "postUpdateOptions": ["gomodTidy"],
+  "automerge": false,
+  "separateMajorMinor": true,
+  "packageRules": [
+    {
+      "description": "Group minor and patch updates into one pull request",
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "minor and patch dependencies"
+    },
+    {
+      "description": "Keep the pinned Terraform CLI version under manual updates",
+      "matchPackageNames": ["hashicorp/terraform"],
+      "enabled": false
+    },
+    {
+      "description": "Keep the pinned Terraform CLI version under manual updates",
+      "matchDepNames": ["terraform", "hashicorp/terraform"],
+      "enabled": false
+    }
+  ]
+}
